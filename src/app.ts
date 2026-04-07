@@ -1,39 +1,40 @@
-import {
-  Request,
-  Response,
-} from "./../node_modules/@types/express-serve-static-core/index.d";
+// src/app.ts
+import express, { Application, Request, Response } from "express";
 import cors from "cors";
-import express, { type Application } from "express";
-import compression from "compression";
 import helmet from "helmet";
+import compression from "compression";
 import morgan from "morgan";
-import { envVar } from "./app/config/envVar";
 import cookieParser from "cookie-parser";
-import { StatusCodes } from "http-status-codes";
+import { envVar } from "./app/config/envVar";
+import { apiLimiter } from "./app/config/apiRateLimiter";
+import { errorHandler } from "./app/middleware/errorHandler";
+
+// import router from "./app/routes";
+
 
 const app: Application = express();
 
+// ---------------- Middlewares ----------------
 app.use(helmet());
-
 app.use(compression());
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-// Use morgan for file logging (production)
-
-app.use(morgan("combined"));
-//  Trust Proxy
-
-app.set("trust proxy", true);
+app.use(cookieParser());
+app.use(morgan("combined")); // prod logging
 app.use(cors({ origin: envVar.Frontend_URL, credentials: true }));
 
-app.use(cookieParser());
-// reatelimiter
-app.use("/health", (req: Request, res: Response) => {
-  res.status(StatusCodes.OK).json({
-    message: "server is healthy",
-    status: "success",
-  });
+// ---------------- Rate Limiter ----------------
+app.use("/api", apiLimiter);
+
+// ---------------- Routes ----------------
+// app.use("/api/v1", router);
+
+// ---------------- Health Check ----------------
+app.get("/health", (req: Request, res: Response) => {
+  res.status(200).json({ status: "success", message: "Server is healthy" });
 });
+
+// ---------------- Error Handler ----------------
+app.use(errorHandler);
 
 export default app;
