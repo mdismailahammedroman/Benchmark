@@ -2,62 +2,56 @@ import mongoose from "mongoose";
 import { userRole } from "./user.interface";
 import { profile } from "node:console";
 
-
-const userSchema = new mongoose.Schema(
-  {
-    fullName: {
-      type:String,
-      required:true,
-    },
-    email:{
-      type:String,
-      required:true,
-      unique:true,
-      lowercase:true,
-    },
-    password:{
-      type:String,
-      required:true,
-    },
-    role:{
-      type:String,
-      required:true,
-  enum: Object.values(userRole),
-  default:userRole.USER
-    },
-    isVerified:{
-      type:Boolean,
-      default:false,
-    },
-  isActive:{
-    type:Boolean,
-    default:false,
+const userSchema = new mongoose.Schema({
+  fullName: {
+    type: String,
+    required: true,
   },
-  isBlocked:{
-    type:Boolean,
-    default:false,
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+    lowercase: true,
   },
-  isDeleted:{
-    type:Boolean,
-    default:false,
-
+  password: {
+    type: String,
+    required: true,
   },
-  profilePricture:{
-    type:String,  
+  role: {
+    type: String,
+    required: true,
+    enum: Object.values(userRole),
+    default: userRole.USER,
   },
-  lastLogin:{
-    type:Date,  
+  isVerified: {
+    type: Boolean,
+    default: false,
   },
-  address:{
-    type:String,  
+  isActive: {
+    type: Boolean,
+    default: false,
   },
-  phoneNumber:{
-    type:String,  
+  isBlocked: {
+    type: Boolean,
+    default: false,
   },
-  updatedBy:{
-    type:String,  
+  isDeleted: {
+    type: Boolean,
+    default: false,
   },
-    
-}
-  
-)
+  profilePicture: {
+    type: String,
+  },
+  lastLogin: {
+    type: Date,
+  },
+  address: {
+    type: String,
+  },
+  phoneNumber: {
+    type: String,
+  },
+  updatedBy: {
+    type: String,
+  },
+});
