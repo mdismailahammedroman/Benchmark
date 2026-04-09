@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
-import { TErrorSources } from "../interface/error.types";
+import { TErrorSources } from "../types/error.types";
 import { envVar } from "../config/envVar";
 import { AppError } from "../helpers/AppError";
 import { castError } from "../helpers/cast.error";
@@ -8,53 +8,54 @@ import { duplicateError } from "../helpers/duplicate.error";
 import { zodError } from "../helpers/zod.error";
 import { validationError } from "../helpers/validation.error";
 
-
-export const globalErrorHandler = (err: any, req: Request, res: Response, next: NextFunction) => {
-
-  let statusCodes = 500;
+export const globalErrorHandler = (
+  err: any,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  let statusCode = 500;
   let message = `Something went wrong ${err.message}`;
   let errorSources: TErrorSources[] = [];
 
-
-  // Duplicate error
+  // Handling different error cases
   if (err.code === 11000) {
+    // Duplicate Error
     const simplifiedError = duplicateError(err);
-    statusCodes = simplifiedError.statusCode;
+    statusCode = simplifiedError.statusCode;
     message = simplifiedError.message;
-  }
-  // Zod Error
-  else if (err.name === 'ZodError') {
+  } else if (err.name === "ZodError") {
+    // Zod validation error
     const simplifiedError = zodError(err);
-    statusCodes = simplifiedError.statusCode;
+    statusCode = simplifiedError.statusCode;
     message = simplifiedError.message;
     errorSources = simplifiedError.errorSources as TErrorSources[];
-  }
-  // Cast Error
-  else if (err.name === 'CastError') {
+  } else if (err.name === "CastError") {
+    // Cast Error (e.g. invalid ObjectId)
     const simplifiedError = castError(err);
-    statusCodes = simplifiedError.statusCode;
+    statusCode = simplifiedError.statusCode;
     message = simplifiedError.message;
-  }
-  // Validation Error
-  else if (err.name === 'ValidationError') {
+  } else if (err.name === "ValidationError") {
+    // Mongoose validation error
     const simplifiedError = validationError(err);
-    statusCodes = simplifiedError.statusCode;
+    statusCode = simplifiedError.statusCode;
     errorSources = simplifiedError.errorSources as TErrorSources[];
     message = simplifiedError.message;
   } else if (err instanceof AppError) {
-    statusCodes = err.statusCode;
+    // Custom AppError
+    statusCode = err.statusCode;
     message = err.message;
   } else if (err instanceof Error) {
-    statusCodes = 500;
+    statusCode = 500;
     message = err.message;
   }
 
-  res.status(statusCodes).json({
+  // Send error response
+  res.status(statusCode).json({
     success: false,
     message,
     errorSources,
-    err: envVar.NODE_ENV === 'development' ? err : null,
-    stack: envVar.NODE_ENV === 'development' ? err.stack : null,
+    err: envVar.NODE_ENV === "development" ? err : null,
+    stack: envVar.NODE_ENV === "development" ? err.stack : null,
   });
-
 };

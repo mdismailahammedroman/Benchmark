@@ -1,16 +1,15 @@
 import { Router } from "express";
+import { userRoutes } from "../models/user/user.route";
 
+export const routers = Router();
 
-export const router = Router();
+const moduleRoutes = [
+  {
+    path: "/user",
+    route: userRoutes,
+  },
+];
 
-
-// const routes = [
-//   {
-//     path: "/users",
-//     route: userRoutes,
-//   }
-// ]
-
-// routes.forEach((route) => {
-//   router.use(route.path, route.route);
-// });
+moduleRoutes.forEach((r) => {
+  routers.use(r.path, r.route);
+});

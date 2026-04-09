@@ -1,22 +1,34 @@
-export enum userRole{
+export enum userRole {
   ADMIN = "admin",
   USER = "user",
 }
 
-interface IUser {
+export interface IAuthProvider {
+  provider: "credentials" | "google" | "facebook";
+  providerId: string;
+}
+
+export enum UserStatus {
+  ACTIVE = "active",
+  PENDING = "pending",
+  SUSPENDED = "suspended",
+  DELETED = "deleted",
+  BLOCKED = "blocked",
+}
+
+export interface IUser {
   fullName: string;
   email: string;
   password: string;
   role: userRole;
   isVerified: boolean;
-  isActive: boolean;
-  isBlocked: boolean;
-  isDeleted: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  status: UserStatus;
+  authProvider?: IAuthProvider;
   profilePicture?: string;
   lastLogin?: Date;
   address?: string;
   phoneNumber?: string;
   updatedBy?: string;
+  createdAt: Date;
+  updatedAt: Date;
 }

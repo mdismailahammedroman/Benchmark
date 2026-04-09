@@ -10,6 +10,7 @@ import { apiLimiter } from "./app/config/apiRateLimiter";
 import { notFound } from "./app/middleware/notFound";
 import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
 import { mongoSanitizer } from "./app/middleware/mongoSanitizer";
+import { routers } from "./app/routes";
 
 // import router from "./app/routes";
 
@@ -31,12 +32,13 @@ app.use(mongoSanitizer);
 app.use("/api", apiLimiter);
 
 // ---------------- Routes  --------------------------
-// app.use("/api/v1", router);
+app.use("/api/v1", routers);
 
 // ---------------- Health Check  --------------------
 app.get("/health", (req: Request, res: Response) => {
   res.status(200).json({ status: "success", message: "Server is healthy" });
 });
+
 
 // ---------------- Error Handler --------------------
 app.use(globalErrorHandler);

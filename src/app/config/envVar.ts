@@ -11,6 +11,7 @@ interface EnvVar {
   JWT_REFRESH_SECRET: string;
   JWT_REFRESH_EXPIRES_IN: string;
   Frontend_URL: string;
+  BCRYPT_SALT_ROUNDS: string;
 
   RATE_LIMIT_WINDOW: string;
   RATE_LIMIT_MAX: string;
@@ -25,6 +26,7 @@ const loadEnvVariables = (): EnvVar => {
     "JWT_EXPIRES_IN",
     "JWT_REFRESH_SECRET",
     "JWT_REFRESH_EXPIRES_IN",
+    "BCRYPT_SALT_ROUNDS",
     "Frontend_URL",
 
     "RATE_LIMIT_WINDOW",
@@ -46,6 +48,7 @@ const loadEnvVariables = (): EnvVar => {
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN as string,
     JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET as string,
     JWT_REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN as string,
+    BCRYPT_SALT_ROUNDS: process.env.BCRYPT_SALT_ROUNDS as string,
     Frontend_URL: process.env.Frontend_URL as string,
     RATE_LIMIT_WINDOW: process.env.RATE_LIMIT_WINDOW as string,
     RATE_LIMIT_MAX: process.env.RATE_LIMIT_MAX as string,
