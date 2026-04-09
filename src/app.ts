@@ -9,6 +9,7 @@ import { envVar } from "./app/config/envVar";
 import { apiLimiter } from "./app/config/apiRateLimiter";
 import { notFound } from "./app/middleware/notFound";
 import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
+import { mongoSanitizer } from "./app/middleware/mongoSanitizer";
 
 // import router from "./app/routes";
 
@@ -24,6 +25,8 @@ app.use(cookieParser());
 app.use(morgan("combined")); // prod logging
 app.use(cors({ origin: envVar.Frontend_URL, credentials: true }));
 
+
+app.use(mongoSanitizer);
 // ---------------- Rate Limiter  --------------------
 app.use("/api", apiLimiter);
 
