@@ -1,6 +1,6 @@
 import jwt, { SignOptions } from "jsonwebtoken";
 
-export const generateJWT = (
+export const generateToken = (
   payload: object,
   secret: string,
   expiresIn: string,

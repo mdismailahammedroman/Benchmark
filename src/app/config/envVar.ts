@@ -8,6 +8,8 @@ interface EnvVar {
   MONGO_URI: string;
   JWT_SECRET: string;
   JWT_EXPIRES_IN: string;
+  JWT_REFRESH_SECRET: string;
+  JWT_REFRESH_EXPIRES_IN: string;
   Frontend_URL: string;
 
   RATE_LIMIT_WINDOW: string;
@@ -21,6 +23,8 @@ const loadEnvVariables = (): EnvVar => {
     "MONGO_URI",
     "JWT_SECRET",
     "JWT_EXPIRES_IN",
+    "JWT_REFRESH_SECRET",
+    "JWT_REFRESH_EXPIRES_IN",
     "Frontend_URL",
 
     "RATE_LIMIT_WINDOW",
@@ -40,6 +44,8 @@ const loadEnvVariables = (): EnvVar => {
     MONGO_URI: process.env.MONGO_URI as string,
     JWT_SECRET: process.env.JWT_SECRET as string,
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN as string,
+    JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET as string,
+    JWT_REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN as string,
     Frontend_URL: process.env.Frontend_URL as string,
     RATE_LIMIT_WINDOW: process.env.RATE_LIMIT_WINDOW as string,
     RATE_LIMIT_MAX: process.env.RATE_LIMIT_MAX as string,

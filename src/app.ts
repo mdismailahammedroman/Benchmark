@@ -7,14 +7,15 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import { envVar } from "./app/config/envVar";
 import { apiLimiter } from "./app/config/apiRateLimiter";
-import { errorHandler } from "./app/middleware/errorHandler";
+import { notFound } from "./app/middleware/notFound";
+import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
 
 // import router from "./app/routes";
 
 
 const app: Application = express();
 
-// ---------------- Middlewares ----------------
+// ---------------- Middlewares - --------------------
 app.use(helmet());
 app.use(compression());
 app.use(express.json());
@@ -23,18 +24,21 @@ app.use(cookieParser());
 app.use(morgan("combined")); // prod logging
 app.use(cors({ origin: envVar.Frontend_URL, credentials: true }));
 
-// ---------------- Rate Limiter ----------------
+// ---------------- Rate Limiter  --------------------
 app.use("/api", apiLimiter);
 
-// ---------------- Routes ----------------
+// ---------------- Routes  --------------------------
 // app.use("/api/v1", router);
 
-// ---------------- Health Check ----------------
+// ---------------- Health Check  --------------------
 app.get("/health", (req: Request, res: Response) => {
   res.status(200).json({ status: "success", message: "Server is healthy" });
 });
 
-// ---------------- Error Handler ----------------
-app.use(errorHandler);
+// ---------------- Error Handler --------------------
+app.use(globalErrorHandler);
+
+// ---------------- Not Found Handler ----------------    
+app.use(notFound);
 
 export default app;
