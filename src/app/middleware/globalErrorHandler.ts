@@ -1,12 +1,12 @@
-import { NextFunction, Request, Response } from "express";
-import { StatusCodes } from "http-status-codes";
-import { TErrorSources } from "../types/error.types";
-import { envVar } from "../config/envVar";
-import { AppError } from "../helpers/AppError";
-import { castError } from "../helpers/cast.error";
-import { duplicateError } from "../helpers/duplicate.error";
-import { zodError } from "../helpers/zod.error";
-import { validationError } from "../helpers/validation.error";
+import { envVar } from "../config/envVar.ts";
+import { AppError } from "../helpers/AppError.ts";
+import { validationError } from "../helpers/validation.error.ts";
+import { castError } from "../helpers/cast.error.ts";
+import { zodError } from "../helpers/zod.error.ts";
+import { duplicateError } from "../helpers/duplicate.error.ts";
+import type { TErrorSources } from "../interface/error.types.js";
+import type {  Request, Response, NextFunction } from "express";
+
 
 export const globalErrorHandler = (
   err: any,
@@ -30,12 +30,14 @@ export const globalErrorHandler = (
     statusCode = simplifiedError.statusCode;
     message = simplifiedError.message;
     errorSources = simplifiedError.errorSources as TErrorSources[];
-  } else if (err.name === "CastError") {
+  } 
+  else if (err.name === "CastError") {
     // Cast Error (e.g. invalid ObjectId)
     const simplifiedError = castError(err);
     statusCode = simplifiedError.statusCode;
     message = simplifiedError.message;
-  } else if (err.name === "ValidationError") {
+  } 
+  else if (err.name === "ValidationError") {
     // Mongoose validation error
     const simplifiedError = validationError(err);
     statusCode = simplifiedError.statusCode;

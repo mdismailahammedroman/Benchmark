@@ -1,49 +1,97 @@
-// src/app.ts
-import express, { Application, Request, Response } from "express";
+import cookieParser from "cookie-parser";
+import morgan from "morgan";
+import compression from "compression";
 import cors from "cors";
 import helmet from "helmet";
-import compression from "compression";
-import morgan from "morgan";
-import cookieParser from "cookie-parser";
-import { envVar } from "./app/config/envVar";
-import { apiLimiter } from "./app/config/apiRateLimiter";
-import { notFound } from "./app/middleware/notFound";
-import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
-import { mongoSanitizer } from "./app/middleware/mongoSanitizer";
-import { routers } from "./app/routes";
-
-// import router from "./app/routes";
-
+import express, {
+  type Application,
+  type Request,
+  type Response,
+} from "express";
+import { envVar } from "./app/config/envVar.ts";
+import { mongoSanitizer } from "./app/middleware/mongoSanitizer.ts";
+import { apiLimiter } from "./app/config/apiRateLimiter.ts";
+import { notFound } from "./app/middleware/notFound.ts";
+import { globalErrorHandler } from "./app/middleware/globalErrorHandler.ts";
+import { routers } from "./app/routes/index.ts";
 
 const app: Application = express();
 
-// ---------------- Middlewares - --------------------
+// =============================
+// ✅ 1. Trust Proxy (IMPORTANT for production)
+// =============================
+app.set("trust proxy", 1);
+
+// =============================
+// ✅ 2. Security Middlewares
+// =============================
 app.use(helmet());
+
+app.use(
+  cors({
+    origin: envVar.Frontend_URL?.split(",") || [],
+    credentials: true,
+  }),
+);
+
+// =============================
+// ✅ 3. Utility Middlewares
+// =============================
 app.use(compression());
-app.use(express.json());
+
+app.use(morgan(envVar.NODE_ENV === "production" ? "combined" : "dev"));
+
+// =============================
+// ✅ 4. Body Parsers
+// =============================
+app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(morgan("combined")); // prod logging
-app.use(cors({ origin: envVar.Frontend_URL, credentials: true }));
 
-
+// =============================
+// ✅ 5. Security & Rate Limit
+// =============================
 app.use(mongoSanitizer);
-// ---------------- Rate Limiter  --------------------
 app.use("/api", apiLimiter);
 
-// ---------------- Routes  --------------------------
-app.use("/api/v1", routers);
-
-// ---------------- Health Check  --------------------
+// =============================
+// ✅ 6. Health Check Routes
+// =============================
 app.get("/health", (req: Request, res: Response) => {
-  res.status(200).json({ status: "success", message: "Server is healthy" });
+  res.status(200).json({
+    success: true,
+    message: "Server is running ✅",
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
 });
 
+app.get("/health/live", (req: Request, res: Response) => {
+  res.status(200).json({ success: true, message: "Alive ✅" });
+});
 
-// ---------------- Error Handler --------------------
-app.use(globalErrorHandler);
+app.get("/health/ready", (req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: "Ready ✅",
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
 
-// ---------------- Not Found Handler ----------------    
+// =============================
+// ✅ 7. API Routes
+// =============================
+app.use("/api/v1", routers);
+
+// =============================
+// ❌ 8. Not Found Handler
+// =============================
 app.use(notFound);
+
+// =============================
+// ❌ 9. Global Error Handler
+// =============================
+app.use(globalErrorHandler);
 
 export default app;

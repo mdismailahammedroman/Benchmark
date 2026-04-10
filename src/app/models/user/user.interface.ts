@@ -3,6 +3,7 @@ export enum userRole {
   USER = "user",
 }
 
+
 export interface IAuthProvider {
   provider: "credentials" | "google" | "facebook";
   providerId: string;
@@ -17,6 +18,7 @@ export enum UserStatus {
 }
 
 export interface IUser {
+_id:string;
   fullName: string;
   email: string;
   password: string;

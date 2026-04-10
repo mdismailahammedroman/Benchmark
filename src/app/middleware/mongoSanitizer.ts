@@ -1,5 +1,5 @@
 import mongoSanitize from "express-mongo-sanitize";
-import { NextFunction, Request, Response } from "express";
+import type{ NextFunction, Request, Response } from "express";
 
 export const mongoSanitizer = (
   req: Request,

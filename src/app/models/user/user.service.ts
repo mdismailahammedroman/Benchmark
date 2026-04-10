@@ -1,49 +1,67 @@
 import { StatusCodes } from "http-status-codes";
-import { envVar } from "../../config/envVar";
-import { AppError } from "../../helpers/AppError";
-import { IUser, UserStatus } from "./user.interface";
-import { User } from "./user.model"; 
-import bcrypt from 'bcrypt';
+import { envVar } from "../../config/envVar.ts";
+import { AppError } from "../../helpers/AppError.ts";
+import { User } from "./user.model.ts";
+import bcrypt from "bcrypt";
+import { UserStatus, type IUser } from "./user.interface.ts";
 
 // Register User
 const registerUser = async (Payload: Partial<IUser>) => {
   // Ensure required fields are provided
   if (!Payload.email) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Email is required for registration.");
+    throw new AppError(
+      StatusCodes.BAD_REQUEST,
+      "Email is required for registration.",
+    );
   }
 
   if (!Payload.password) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Password is required for registration.");
+    throw new AppError(
+      StatusCodes.BAD_REQUEST,
+      "Password is required for registration.",
+    );
   }
 
   // Check if user already exists based on email
   const existingUser = await User.findOne({ email: Payload.email });
   if (existingUser) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "User already exists with this email.");
+    throw new AppError(
+      StatusCodes.BAD_REQUEST,
+      "User already exists with this email.",
+    );
   }
 
   // Ensure that Payload.password is defined and is a string before passing it to bcrypt.hash()
-  if (typeof Payload.password !== 'string') {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Password must be a valid string.");
+  if (typeof Payload.password !== "string") {
+    throw new AppError(
+      StatusCodes.BAD_REQUEST,
+      "Password must be a valid string.",
+    );
   }
 
   // Hash the password with try-catch to handle unexpected errors
   let hashedPassword;
   try {
-    hashedPassword = await bcrypt.hash(Payload.password, parseInt(envVar?.BCRYPT_SALT_ROUNDS || '10'));
+    hashedPassword = await bcrypt.hash(
+      Payload.password,
+      parseInt(envVar?.BCRYPT_SALT_ROUNDS || "10"),
+    );
   } catch (error) {
-    throw new AppError(StatusCodes.INTERNAL_SERVER_ERROR, "Error hashing the password.");
+    throw new AppError(
+      StatusCodes.INTERNAL_SERVER_ERROR,
+      "Error hashing the password.",
+    );
   }
 
   // Create new user
   const newUser = await User.create({
     ...Payload,
-    password: hashedPassword,  // Store the hashed password
+    password: hashedPassword, // Store the hashed password
     status: UserStatus.PENDING, // Assuming user starts with a pending status
   });
+  const safeUser = await User.findById(newUser._id).select("-password");
 
-  // Return the newly created user (you can exclude the password field)
-  return newUser;
+  return safeUser;
 };
 
 // Get My Profile
@@ -69,5 +87,5 @@ const getMyProfile = async (userId: string) => {
 
 export const UserService = {
   registerUser,
-  getMyProfile
+  getMyProfile,
 };

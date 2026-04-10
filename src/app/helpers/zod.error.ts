@@ -1,4 +1,5 @@
-import { TErrorSources } from "../types/error.types";
+import type { TErrorSources } from "../interface/error.types.js";
+
 
 export const zodError = (err: any) => {
   const errorSources: TErrorSources[] = [];

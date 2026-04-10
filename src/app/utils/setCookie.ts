@@ -1,5 +1,5 @@
-import { Response } from 'express';
-import { envVar } from '../config/envVar';
+import type { Response } from "express";
+import { envVar } from "../config/envVar.ts";
 
 
 interface AuthTokenInfo {
@@ -9,18 +9,18 @@ interface AuthTokenInfo {
 
 export const SetCookies = (res: Response, tokenInfo: AuthTokenInfo) => {
   if (tokenInfo.accessToken) {
-    res.cookie('accessToken', tokenInfo.accessToken, {
-      httpOnly: false,
-      secure: envVar.NODE_ENV === "development" ? false : true, 
-      sameSite: envVar.NODE_ENV === "development" ? 'lax' : 'none', 
+    res.cookie("accessToken", tokenInfo.accessToken, {
+      httpOnly: true,
+      secure: envVar.NODE_ENV === "production",
+      sameSite: envVar.NODE_ENV === "production" ? "none" : "lax",
     });
   }
 
   if (tokenInfo.refreshToken) {
-    res.cookie('refreshToken', tokenInfo.refreshToken, {
-      httpOnly: true, 
-      secure: envVar.NODE_ENV === "development" ? false : true,
-      sameSite: envVar.NODE_ENV === "development" ? 'lax' : 'none'
+    res.cookie("refreshToken", tokenInfo.refreshToken, {
+      httpOnly: true,
+      secure: envVar.NODE_ENV === "production",
+      sameSite: envVar.NODE_ENV === "production" ? "none" : "lax",
     });
   }
 };

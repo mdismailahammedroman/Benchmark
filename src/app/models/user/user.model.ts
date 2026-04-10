@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
-import { IAuthProvider, IUser, userRole, UserStatus } from "./user.interface";
+import { userRole, UserStatus, type IAuthProvider, type IUser } from "./user.interface.ts";
+
 
 const authProviderSchema = new mongoose.Schema<IAuthProvider>(
   {
@@ -32,7 +33,7 @@ const userSchema = new mongoose.Schema<IUser>(
     role: {
       type: String,
       required: true,
-      enum: Object.values(userRole),
+      enum: Object.values(userRole) as string[],
       default: userRole.USER,
       index: true, // Index role for faster searches
     },
@@ -42,7 +43,7 @@ const userSchema = new mongoose.Schema<IUser>(
     },
     status: {
       type: String,
-      enum: Object.values(UserStatus),
+      enum: Object.values(UserStatus) as string[],
       default: UserStatus.PENDING,
     },
 
@@ -66,4 +67,4 @@ const userSchema = new mongoose.Schema<IUser>(
   { timestamps: true },
 );
 
-export const User = mongoose.model("User", userSchema);
+export const User = mongoose.model<IUser>("User", userSchema);

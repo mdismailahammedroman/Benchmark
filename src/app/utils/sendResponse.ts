@@ -1,4 +1,4 @@
-import { Response } from 'express';
+import type{ Response } from 'express';
 
 
 interface TMeta{
@@ -19,7 +19,7 @@ interface TResponse<T> {
 export const sendResponse = <T>(res: Response, data: TResponse<T>) => {
   res.status(data.statusCode).json({
     StatusCode: data.statusCode,
-    success: data.message,
+    success: data.success,
     message: data.message,
     data: data.data,
     meta: data.meta,

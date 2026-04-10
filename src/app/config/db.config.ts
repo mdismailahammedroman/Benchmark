@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
-import { envVar } from "./envVar";
-import { logger } from "./logger.config";
+import { envVar } from "./envVar.ts";
+import { logger } from "./logger.config.ts";
+
+
 
 export const connectDB = async (): Promise<void> => {
   try {

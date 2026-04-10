@@ -1,4 +1,5 @@
-import { TErrorSources, TGenericsErrorResponse } from "../types/error.types";
+import type { TErrorSources, TGenericsErrorResponse } from "../interface/error.types.js";
+
 
 export const validationError = (err: any): TGenericsErrorResponse => {
   const errorSources: TErrorSources[] = [];
