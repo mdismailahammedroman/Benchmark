@@ -34,8 +34,17 @@ const credentialLogin = catchAsync(
 
 
 
+// 🔹 Logout
+const logout = catchAsync(async (req: Request, res: Response) => {
+  clearAuthCookies(res);
 
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: "Logged out successfully",
+  });
+});
 export const authController = {
   credentialLogin,
-
+  logout,
 };
