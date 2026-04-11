@@ -72,9 +72,76 @@ const getAllUsersController = catchAsync(
     });
   }
 );
+const getUserByAdminController = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const adminId = (req.user as any).userId;
+    const userId = req.params.id as string;
 
+    const user = await UserService.getUserByAdmin(adminId, userId);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "User profile retrieved successfully",
+      data: user,
+    });
+  }
+); 
+
+const updateUserByAdminController = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const adminId = (req.user as any).userId;
+    const userId = req.params.id as string;
+
+    const updatedUser = await UserService.updateUserByAdmin(adminId, userId, req.body);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "User updated successfully",
+      data: updatedUser,
+    });
+  }
+);
+
+
+const updateUserRoleController = catchAsync(
+  async (req: Request, res: Response) => {
+    const adminId = (req.user as any).userId;
+    const userId = req.params.id as string;
+    const { role } = req.body; // নতুন role
+
+    const updatedUser = await UserService.updateUserRoleByAdmin(adminId, userId, role);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "User role updated successfully",
+      data: updatedUser,
+    });
+  }
+);
+
+
+const deleteUserController = catchAsync(async (req, res) => {
+  const requesterId = (req.user as any).userId; // JWT থেকে আসা
+  const userId = req.params.id as string; // route parameter
+
+  const result = await UserService.deleteUser(requesterId, userId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: result.message,
+  });
+});
 export const userController = {
   registerUser,
   getMySelf,
-
+  updateUser,
+  getAllUsersController,
+  getUserByAdminController,
+  updateUserByAdminController,
+  updateUserRoleController,
+  deleteUserController,
 };

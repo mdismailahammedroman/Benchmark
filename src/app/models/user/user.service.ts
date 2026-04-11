@@ -256,5 +256,8 @@ export const UserService = {
   getMyProfile,
   updateMyProfile,
   getAllUsers,
-
+  getUserByAdmin,
+  updateUserByAdmin,
+  updateUserRoleByAdmin,
+  deleteUser,
 };
