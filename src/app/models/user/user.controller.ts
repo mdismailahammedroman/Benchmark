@@ -5,7 +5,7 @@ import { UserService } from "./user.service.ts";
 import { sendResponse } from "../../utils/sendResponse.ts";
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helpers/AppError.ts";
-
+import type { IUpdateUser } from "./user.interface.ts";
 
 // Register User
 const registerUser = catchAsync(
@@ -24,11 +24,11 @@ const registerUser = catchAsync(
 );
 
 const getMySelf = catchAsync(async (req, res) => {
-const user = req.user as any;
-const userId = user.userId;
-if (!userId) {
-  throw new AppError(StatusCodes.UNAUTHORIZED, "You are not Authorized" )
-}
+  const user = req.user as any;
+  const userId = user.userId;
+  if (!userId) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not Authorized");
+  }
 
   const result = await UserService.getMyProfile(userId);
 
@@ -40,10 +40,25 @@ if (!userId) {
   });
 });
 
+const updateUser = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const user = req.user as any;
+    const userId = user.userId;
 
+    // Directly pass req.body to service; service will pick allowed fields
+    const result = await UserService.updateMyProfile(userId, req.body as Partial<IUpdateUser>);
 
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "User updated successfully",
+      data: result,
+    });
+  }
+);
 export const userController = {
   registerUser,
   getMySelf,
+  updateUser,
 
 };

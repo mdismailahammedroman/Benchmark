@@ -33,7 +33,7 @@ app.use(helmet());
 
 app.use(
   cors({
-    origin: envVar.Frontend_URL?.split(",") || [],
+    origin: envVar.Frontend_URL,
     credentials: true,
   }),
 );

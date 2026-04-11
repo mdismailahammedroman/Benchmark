@@ -6,9 +6,7 @@ export interface IPaginationOptions {
 export const getPagination = (options: IPaginationOptions) => {
   const page = Math.max(1, Number(options.page) || 1);
   const limit = Math.max(1, Number(options.limit) || 10);
-
   const skip = (page - 1) * limit;
-
   return { page, limit, skip };
 };
 
@@ -25,7 +23,6 @@ export const buildPaginationMeta = (
   limit: number
 ): IPaginationMeta => {
   const totalPages = Math.ceil(totalCount / limit);
-
   return {
     totalCount,
     totalPages,
@@ -33,8 +30,3 @@ export const buildPaginationMeta = (
     limit,
   };
 };
-
-
-
-
-

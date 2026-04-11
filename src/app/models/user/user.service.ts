@@ -3,7 +3,10 @@ import { envVar } from "../../config/envVar.ts";
 import { AppError } from "../../helpers/AppError.ts";
 import { User } from "./user.model.ts";
 import bcrypt from "bcrypt";
-import { UserStatus, type IUser } from "./user.interface.ts";
+import { userRole, UserStatus, type IUpdateUser, type IUser } from "./user.interface.ts";
+import { pick } from "../../utils/pick.ts";
+import { buildPaginationMeta } from "../../utils/pagination.ts";
+import { QueryBuilder } from "../../utils/queryBuilder.ts";
 
 // Register User
 const registerUser = async (Payload: Partial<IUser>) => {
@@ -85,7 +88,38 @@ const getMyProfile = async (userId: string) => {
   return user;
 };
 
+// Update My Profile
+const updateMyProfile = async (userId: string, update: Partial<IUpdateUser>) => {
+  const existUser = await User.findById(userId).select("-password");
+  if (!existUser) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  if (!existUser.isVerified) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "User is not verified");
+  }
+
+  if (existUser.status !== UserStatus.ACTIVE) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "User is not active");
+  }
+
+  // Pick only allowed fields to prevent unwanted updates
+  const allowedFields: (keyof IUpdateUser)[] = ["fullName", "phoneNumber"];
+  const safeUpdate = pick(update, allowedFields);
+
+  const updatedUser = await User.findByIdAndUpdate(
+    userId,
+    { $set: safeUpdate },
+    { new: true, runValidators: true }
+  ).select("-password");
+
+  return updatedUser;
+};
+
+
 export const UserService = {
   registerUser,
   getMyProfile,
+  updateMyProfile,
+
 };

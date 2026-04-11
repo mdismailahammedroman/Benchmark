@@ -34,3 +34,8 @@ export interface IUser {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface IUpdateUser{
+  fullName:string;
+  phoneNumber:string;
+}

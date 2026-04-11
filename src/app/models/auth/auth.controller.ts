@@ -5,7 +5,7 @@ import { catchAsync } from "../../utils/catchAsync.ts";
 import { AppError } from "../../helpers/AppError.ts";
 import { StatusCodes } from "http-status-codes";
 import { createUserTokens } from "../../utils/authToken.ts";
-import { setCookies } from "../../utils/setCookie.ts";
+import { clearAuthCookies, setCookies } from "../../utils/setCookie.ts";
 import { sendResponse } from "../../utils/sendResponse.ts";
 
 
@@ -32,6 +32,10 @@ const credentialLogin = catchAsync(
   }
 );
 
+
+
+
 export const authController = {
   credentialLogin,
+
 };
