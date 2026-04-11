@@ -21,5 +21,30 @@ router.patch(
   userController.updateUser,
 );
 
+// 🔹 Admin routes
+router.get(
+  "/admin",
+  checkAuth(userRole.ADMIN),
+  userController.getAllUsersController,
+);
+
+router.get(
+  "/admin/:id",
+  checkAuth(userRole.ADMIN),
+  userController.getUserByAdminController,
+);
+
+router.patch(
+  "/admin/update-profile/:id",
+  checkAuth(userRole.ADMIN),
+  userController.updateUserByAdminController,
+);
+
+// 🔹 Admin can delete any user
+router.delete(
+  "/admin/delete-user/:id",
+  checkAuth(userRole.ADMIN),
+  userController.deleteUserController,
+);
 
 export const userRoutes = router;
