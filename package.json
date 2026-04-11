@@ -17,6 +17,8 @@
   "dependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^25.6.0",
+    "@types/passport": "^1.0.17",
+    "@types/passport-local": "^1.0.38",
     "bcrypt": "^6.0.0",
     "body-parser": "^2.2.2",
     "compression": "^1.8.1",
@@ -29,9 +31,10 @@
     "helmet": "^8.1.0",
     "http-status-codes": "^2.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mogoose": "^0.0.1-security",
     "mongoose": "^9.4.1",
     "morgan": "^1.10.1",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
     "winston": "^3.19.0",
     "zod": "^4.3.6"
   },

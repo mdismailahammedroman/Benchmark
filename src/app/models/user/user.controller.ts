@@ -24,10 +24,10 @@ const registerUser = catchAsync(
 );
 
 const getMySelf = catchAsync(async (req, res) => {
-const userId = req.user?.userId;
-
+const user = req.user as any;
+const userId = user.userId;
 if (!userId) {
-  throw new AppError(401, "Unauthorized");
+  throw new AppError(StatusCodes.UNAUTHORIZED, "You are not Authorized" )
 }
 
   const result = await UserService.getMyProfile(userId);
@@ -39,6 +39,8 @@ if (!userId) {
     data: result,
   });
 });
+
+
 
 export const userController = {
   registerUser,

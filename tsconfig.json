@@ -4,8 +4,8 @@
     "target": "esnext",
     "types": ["express"],
     "ignoreDeprecations": "6.0",
-    "allowImportingTsExtensions": true, // .ts এক্সটেনশন সহ ইম্পোর্টের অনুমতি
-    "noEmit": true, // noEmit: true বাদ দিন, যাতে .js ফাইল তৈরি হয়
+    "allowImportingTsExtensions": true, 
+    "noEmit": true, 
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,

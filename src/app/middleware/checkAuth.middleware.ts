@@ -1,63 +1,67 @@
-// import type { NextFunction, Request, Response } from "express";
-// import { AppError } from "../helpers/AppError.js";
-// import { StatusCodes } from "http-status-codes";
+import type { NextFunction, Request, Response } from "express";
+import { AppError } from "../helpers/AppError.js";
+import { StatusCodes } from "http-status-codes";
+import type { AuthJwtPayload } from "../types/auth.types.js";
+import { verifyAccessToken } from "../utils/jwt.ts";
+import { User } from "../models/user/user.model.ts";
+import { UserStatus } from "../models/user/user.interface.ts";
 
-// export const checkAuth =
-//   (...allowedRoles: string[]) =>
-//   async (req: Request, res: Response, next: NextFunction) => {
-//     try {
-//       const token = req.cookies?.accessToken;
+export const checkAuth =
+  (...allowedRoles: string[]) =>
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const token = req.cookies?.accessToken;
 
-//       if (!token) {
-//         throw new AppError(
-//           StatusCodes.UNAUTHORIZED,
-//           "Access token not provided",
-//         );
-//       }
+      if (!token) {
+        throw new AppError(
+          StatusCodes.UNAUTHORIZED,
+          "Access token not provided",
+        );
+      }
 
-//       // ✅ Verify token
-//       const decoded = verifyToken(token, envVar.JWT_SECRET) as AuthJwtPayload;
+      // ✅ Verify token
+      const decoded = verifyAccessToken(token) as AuthJwtPayload;
 
-//       if (!decoded?.userId) {
-//         throw new AppError(StatusCodes.UNAUTHORIZED, "Invalid or expired token");
-//       }
+      if (!decoded?.userId) {
+        throw new AppError(StatusCodes.UNAUTHORIZED, "Invalid or expired token");
+      }
 
-//       // ✅ Check user exists
-//       const user = await User.findById(decoded.userId);
+      // ✅ Check user exists
+      const user = await User.findById(decoded.userId);
 
-//       if (!user) {
-//         throw new AppError(StatusCodes.UNAUTHORIZED, "User not found");
-//       }
+      if (!user) {
+        throw new AppError(StatusCodes.UNAUTHORIZED, "User not found");
+      }
 
-//       // ✅ Status check
-//       if (
-//         user.status === UserStatus.BLOCKED ||
-//         user.status === UserStatus.PENDING
-//       ) {
-//         throw new AppError(StatusCodes.FORBIDDEN, `User is ${user.status}`);
-//       }
+      // ✅ Status check
+      if (
+        user.status === UserStatus.BLOCKED ||
+        user.status === UserStatus.PENDING
+      ) {
+        throw new AppError(StatusCodes.FORBIDDEN, `User is ${user.status}`);
+      }
 
-//       // ✅ Deleted check
-//       if (user.isDeleted) {
-//         throw new AppError(
-//           StatusCodes.FORBIDDEN,
-//           "User account has been deleted",
-//         );
-//       }
+      // ✅ Deleted check
+      if (user.isDeleted) {
+        throw new AppError(
+          StatusCodes.FORBIDDEN,
+          "User account has been deleted",
+        );
+      }
 
-//       // ✅ Role-based authorization
-//       if (allowedRoles.length && !allowedRoles.includes(decoded.role)) {
-//         throw new AppError(
-//           StatusCodes.FORBIDDEN,
-//           "You are not authorized to access this route",
-//         );
-//       }
+      // ✅ Role-based authorization
+      if (allowedRoles.length && !allowedRoles.includes(decoded.role)) {
+        throw new AppError(
+          StatusCodes.FORBIDDEN,
+          "You are not authorized to access this route",
+        );
+      }
 
-//       // ✅ Attach user to request
-//       req.user = decoded;
+      // ✅ Attach user to request
+      req.user = decoded;
 
-//       next();
-//     } catch (error) {
-//       next(error);
-//     }
-//   };
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };

@@ -1,6 +1,10 @@
 import mongoose from "mongoose";
-import { userRole, UserStatus, type IAuthProvider, type IUser } from "./user.interface.ts";
-
+import {
+  userRole,
+  UserStatus,
+  type IAuthProvider,
+  type IUser,
+} from "./user.interface.ts";
 
 const authProviderSchema = new mongoose.Schema<IAuthProvider>(
   {
@@ -28,7 +32,7 @@ const userSchema = new mongoose.Schema<IUser>(
     },
     password: {
       type: String,
-      required: true,select: false
+      required: true,
     },
     role: {
       type: String,
@@ -41,6 +45,7 @@ const userSchema = new mongoose.Schema<IUser>(
       type: Boolean,
       default: false,
     },
+    isDeleted: { type: Boolean, default: false },
     status: {
       type: String,
       enum: Object.values(UserStatus) as string[],
