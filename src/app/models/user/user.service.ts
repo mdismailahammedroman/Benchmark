@@ -152,6 +152,105 @@ const getAllUsers = async (adminId: string, queryParams: any) => {
 };
 
 
+// Get user profile by admin
+const getUserByAdmin = async (adminId: string, userId: string) => {
+  // 1️⃣ Check if requester is admin
+  const admin = await User.findById(adminId).select("-password");
+  if (!admin) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
+  }
+  if (admin.role !== userRole.ADMIN) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized");
+  }
+
+  // 2️⃣ Get the target user
+  const user = await User.findById(userId).select("-password");
+  if (!user) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  return user;
+}; 
+// PATCH /api/v1/users/:id → Update user (admin only)
+
+const updateUserByAdmin = async (
+  adminId: string,
+  userId: string,
+  update: Partial<IUpdateUser>
+) => {
+  // 1️⃣ Check if requester is admin
+  const admin = await User.findById(adminId).select("-password");
+  if (!admin) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
+  }
+  if (admin.role !== userRole.ADMIN) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized");
+  }
+
+  // 2️⃣ Pick allowed fields (admin can update more fields if needed)
+  const allowedFields: (keyof IUpdateUser)[] = ["fullName", "phoneNumber"];
+  const safeUpdate = pick(update, allowedFields);
+
+  // 3️⃣ Update user
+  const updatedUser = await User.findByIdAndUpdate(
+    userId,
+    { $set: safeUpdate },
+    { new: true, runValidators: true }
+  ).select("-password");
+
+  if (!updatedUser) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  return updatedUser;
+}; 
+
+const updateUserRoleByAdmin = async (
+  adminId: string,
+  userId: string,
+  newRole: userRole
+) => {
+  // 1️⃣ চেক কর admin
+  const admin = await User.findById(adminId).select("-password");
+  if (!admin) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
+  }
+  if (admin.role !== userRole.ADMIN) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "Your not Authorized");
+  }
+
+  // 2️⃣ চেক কর user আছে কিনা
+  const user = await User.findById(userId).select("-password");
+  if (!user) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  // 3️⃣ Update role
+  user.role = newRole;
+  await user.save();
+
+  return user;
+};
+// DELETE /api/v1/users/:id → Delete user
+const deleteUser = async (requesterId: string, userId: string) => {
+  const requester = await User.findById(requesterId).select("-password");
+  if (!requester) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Requester not found");
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  // ✅ Only admin or the user itself can delete
+  if (requester.role !== userRole.ADMIN && requesterId !== userId) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized to delete this user");
+  }
+
+  await User.findByIdAndDelete(userId);
+  return { message: "User deleted successfully" };
+};
 export const UserService = {
   registerUser,
   getMyProfile,

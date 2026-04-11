@@ -56,9 +56,25 @@ const updateUser = catchAsync(
     });
   }
 );
+const getAllUsersController = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const user = req.user as any; // JWT থেকে আসা
+    const adminId = user.userId;
+
+    const { users, meta } = await UserService.getAllUsers(adminId, req.query);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "Users retrieved successfully",
+      data: users,
+      meta,
+    });
+  }
+);
+
 export const userController = {
   registerUser,
   getMySelf,
-  updateUser,
 
 };
