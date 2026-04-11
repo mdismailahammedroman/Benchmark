@@ -117,9 +117,45 @@ const updateMyProfile = async (userId: string, update: Partial<IUpdateUser>) => 
 };
 
 
+// Admin / User Management
+// GET /api/v1/users → List all users
+const getAllUsers = async (adminId: string, queryParams: any) => {
+  // 1️⃣ Check if requester is admin
+  const admin = await User.findById(adminId).select("-password");
+  if (!admin) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
+  }
+  if (admin.role !== userRole.ADMIN) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized");
+  }
+
+  // 2️⃣ Build query using QueryBuilder
+  const query = new QueryBuilder(User.find(), queryParams)
+    .search(["fullName", "email"])
+    .filter()
+    .sort()
+    .fields()
+    .paginate()
+    .build();
+
+  const users = await query;
+
+  // 3️⃣ Pagination metadata
+  const totalCount = await User.countDocuments();
+  const meta = buildPaginationMeta(
+    totalCount,
+    Number(queryParams.page) || 1,
+    Number(queryParams.limit) || 10
+  );
+
+  return { users, meta };
+};
+
+
 export const UserService = {
   registerUser,
   getMyProfile,
   updateMyProfile,
+  getAllUsers,
 
 };
