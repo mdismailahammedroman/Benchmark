@@ -1,3 +1,4 @@
+import { otpServices } from './../otp/otp.service';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // src/app/controllers/auth.controller.ts
 import passport from "../../config/passport.config.ts"; // core passport import
@@ -8,6 +9,7 @@ import { StatusCodes } from "http-status-codes";
 import { createUserTokens, deleteUserRefreshToken } from "../../utils/authToken.ts";
 import { clearAuthCookies, setCookies } from "../../utils/setCookie.ts";
 import { sendResponse } from "../../utils/sendResponse.ts";
+import { redisClient } from "../../config/redis.config.ts";
 
 
 // Login handler
@@ -21,6 +23,22 @@ const credentialLogin = catchAsync(
 
     setCookies(res, tokens);
 
+
+      // Track user device (IP or User-Agent)
+      const userAgent = req.headers["user-agent"] || "unknown"; // Provide default value if undefined
+      const ipAddress = req.ip || "unknown";
+
+      // Get previous device information from Redis
+      const previousDeviceInfo = await redisClient.get(`user:${user._id}:deviceInfo`);
+
+      // If new device is detected (based on IP or User-Agent), send email notification
+      if (previousDeviceInfo !== `${ipAddress}:${userAgent}`) {
+        // Save the new device info in Redis
+        await redisClient.set(`user:${user._id}:deviceInfo`, `${ipAddress}:${userAgent}`);
+
+        // Send email notification about the new device login
+        await otpServices.newDeviceLogin(user.email, { ipAddress, userAgent });
+      }
       return sendResponse(res, {
         statusCode: StatusCodes.OK,
         success: true,

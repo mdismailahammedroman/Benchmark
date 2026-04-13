@@ -6,8 +6,6 @@ import { envVar } from "../config/envVar.ts";
 
 // Set Send Grid API Key
 sgMail.setApiKey(envVar.SENDGRID.SENDGRID_API_KEY);
-console.log("API Key: ", process.env.SENDGRID_API_KEY);
-console.log("From Email: ", process.env.SENDGRID_FROM_EMAIL);
 type TemplateData = Record<string, unknown>;
 
 // Compile the Handlebars template with provided data

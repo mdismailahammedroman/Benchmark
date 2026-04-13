@@ -8,39 +8,29 @@ import { userRole, UserStatus, type IUpdateUser, type IUser } from "./user.inter
 import { pick } from "../../utils/pick.ts";
 import { buildPaginationMeta } from "../../utils/pagination.ts";
 import { QueryBuilder } from "../../utils/queryBuilder.ts";
+import { otpServices } from "../otp/otp.service.ts";
+import type { OtpPurpose } from "../otp/otp.interface.ts";
 
-// Register User
+// Register User and Send OTP
 const registerUser = async (Payload: Partial<IUser>) => {
   // Ensure required fields are provided
   if (!Payload.email) {
-    throw new AppError(
-      StatusCodes.BAD_REQUEST,
-      "Email is required for registration.",
-    );
+    throw new AppError(StatusCodes.BAD_REQUEST, "Email is required for registration.");
   }
 
   if (!Payload.password) {
-    throw new AppError(
-      StatusCodes.BAD_REQUEST,
-      "Password is required for registration.",
-    );
+    throw new AppError(StatusCodes.BAD_REQUEST, "Password is required for registration.");
   }
 
   // Check if user already exists based on email
   const existingUser = await User.findOne({ email: Payload.email });
   if (existingUser) {
-    throw new AppError(
-      StatusCodes.BAD_REQUEST,
-      "User already exists with this email.",
-    );
+    throw new AppError(StatusCodes.BAD_REQUEST, "User already exists with this email.");
   }
 
   // Ensure that Payload.password is defined and is a string before passing it to bcrypt.hash()
-  if (typeof Payload.password !== "string") {
-    throw new AppError(
-      StatusCodes.BAD_REQUEST,
-      "Password must be a valid string.",
-    );
+  if (typeof Payload.password !== 'string') {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Password must be a valid string.");
   }
 
   // Hash the password with try-catch to handle unexpected errors
@@ -48,13 +38,10 @@ const registerUser = async (Payload: Partial<IUser>) => {
   try {
     hashedPassword = await bcrypt.hash(
       Payload.password,
-      parseInt(envVar?.BCRYPT_SALT_ROUNDS || "10"),
+      parseInt(envVar?.BCRYPT_SALT_ROUNDS || "10")
     );
-  } catch {
-    throw new AppError(
-      StatusCodes.INTERNAL_SERVER_ERROR,
-      "Error hashing the password.",
-    );
+  } catch (err) {
+    throw new AppError(StatusCodes.INTERNAL_SERVER_ERROR, `Error hashing the password.${err}`);
   }
 
   // Create new user
@@ -63,6 +50,15 @@ const registerUser = async (Payload: Partial<IUser>) => {
     password: hashedPassword, // Store the hashed password
     status: UserStatus.PENDING, // Assuming user starts with a pending status
   });
+
+  // Define OTP Purpose
+  const purpose: OtpPurpose = "NEW_USER_VERIFY"; // You can choose other purposes here
+
+  // Step 2: Store OTP in Redis (or DB)
+  await otpServices.storeOtp(newUser.email, purpose);
+
+ 
+  // Return the user info (excluding password)
   const safeUser = await User.findById(newUser._id).select("-password");
 
   return safeUser;
