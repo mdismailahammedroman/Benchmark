@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { logger } from "./app/config/logger.config.ts";
 import { envVar } from "./app/config/envVar.ts";
 import app from "./app.ts";
+import { connectRedis, redisClient } from "./app/config/redis.config.ts";
 
 const PORT = envVar.PORT || 5002;
 const server = http.createServer(app);
@@ -22,7 +23,7 @@ process.on("uncaughtException", (error) => {
 const startServer = async () => {
   try {
     await connectDB();
-
+    await connectRedis();
     server.listen(PORT, () => {
       logger.info(
         `🚀 Server running on port ${PORT} in ${envVar.NODE_ENV} mode`,
@@ -57,12 +58,16 @@ const gracefulShutdown = async (signal: string) => {
 
   await mongoose.connection.close();
 
+  if (redisClient.isOpen) {
+    redisClient.destroy();
+    logger.info("Redis disconnected");
+  }
+
   server.close(() => {
     logger.info("Server closed. Exiting process.");
     process.exit(0);
   });
 };
-
 process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
 

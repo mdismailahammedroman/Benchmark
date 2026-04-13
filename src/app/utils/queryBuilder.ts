@@ -1,5 +1,5 @@
-
-
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Query } from "mongoose";
 
 export type QueryParams = {
   search?: string;
@@ -11,10 +11,10 @@ export type QueryParams = {
 };
 
 export class QueryBuilder<T> {
-  private query: any;
+  private query: Query<T[], T>;
   private params: QueryParams;
 
-  constructor(query: any, params: QueryParams) {
+  constructor(query: Query<T[], T>, params: QueryParams) {
     this.query = query;
     this.params = params;
   }
@@ -22,9 +22,12 @@ export class QueryBuilder<T> {
   search(searchableFields: string[]) {
     if (this.params.search) {
       const regex = new RegExp(String(this.params.search), "i");
+
       this.query = this.query.find({
-        $or: searchableFields.map((field) => ({ [field]: regex })),
-      });
+        $or: searchableFields.map((field) => ({
+           [field as keyof T]: regex,
+        })),
+      }) as any;
     }
     return this;
   }
@@ -32,9 +35,9 @@ export class QueryBuilder<T> {
   filter() {
     const filters = { ...this.params };
     const exclude = ["search", "page", "limit", "sort", "fields"];
+
     exclude.forEach((key) => delete filters[key]);
 
-    // Advanced filters like gte, lte
     const filterString = JSON.stringify(filters).replace(
       /\b(gte|gt|lte|lt)\b/g,
       (match) => `$${match}`

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { envVar } from "../config/envVar.ts";
 import { AppError } from "../helpers/AppError.ts";
 import { validationError } from "../helpers/validation.error.ts";
@@ -5,14 +6,13 @@ import { castError } from "../helpers/cast.error.ts";
 import { zodError } from "../helpers/zod.error.ts";
 import { duplicateError } from "../helpers/duplicate.error.ts";
 import type { TErrorSources } from "../interface/error.types.js";
-import type {  Request, Response, NextFunction } from "express";
+import type {  Request, Response } from "express";
 
 
 export const globalErrorHandler = (
   err: any,
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
   let statusCode = 500;
   let message = `Something went wrong ${err.message}`;

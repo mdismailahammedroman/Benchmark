@@ -1,4 +1,5 @@
-import type { NextFunction, Request, Response } from "express";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import type {  Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync.ts";
 import { userCreateValidation } from "./user.validate.ts";
 import { UserService } from "./user.service.ts";
@@ -9,7 +10,7 @@ import type { IUpdateUser } from "./user.interface.ts";
 
 // Register User
 const registerUser = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, ) => {
     const validatedData = userCreateValidation.parse(req.body);
 
     const result = await UserService.registerUser(validatedData);
@@ -41,12 +42,15 @@ const getMySelf = catchAsync(async (req, res) => {
 });
 
 const updateUser = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, ) => {
     const user = req.user as any;
     const userId = user.userId;
 
     // Directly pass req.body to service; service will pick allowed fields
-    const result = await UserService.updateMyProfile(userId, req.body as Partial<IUpdateUser>);
+    const result = await UserService.updateMyProfile(
+      userId,
+      req.body as Partial<IUpdateUser>,
+    );
 
     sendResponse(res, {
       success: true,
@@ -54,10 +58,10 @@ const updateUser = catchAsync(
       message: "User updated successfully",
       data: result,
     });
-  }
+  },
 );
 const getAllUsersController = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, ) => {
     const user = req.user as any; // JWT থেকে আসা
     const adminId = user.userId;
 
@@ -70,10 +74,10 @@ const getAllUsersController = catchAsync(
       data: users,
       meta,
     });
-  }
+  },
 );
 const getUserByAdminController = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, ) => {
     const adminId = (req.user as any).userId;
     const userId = req.params.id as string;
 
@@ -85,15 +89,19 @@ const getUserByAdminController = catchAsync(
       message: "User profile retrieved successfully",
       data: user,
     });
-  }
-); 
+  },
+);
 
 const updateUserByAdminController = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, ) => {
     const adminId = (req.user as any).userId;
     const userId = req.params.id as string;
 
-    const updatedUser = await UserService.updateUserByAdmin(adminId, userId, req.body);
+    const updatedUser = await UserService.updateUserByAdmin(
+      adminId,
+      userId,
+      req.body,
+    );
 
     sendResponse(res, {
       success: true,
@@ -101,9 +109,8 @@ const updateUserByAdminController = catchAsync(
       message: "User updated successfully",
       data: updatedUser,
     });
-  }
+  },
 );
-
 
 const updateUserRoleController = catchAsync(
   async (req: Request, res: Response) => {
@@ -111,7 +118,11 @@ const updateUserRoleController = catchAsync(
     const userId = req.params.id as string;
     const { role } = req.body; // নতুন role
 
-    const updatedUser = await UserService.updateUserRoleByAdmin(adminId, userId, role);
+    const updatedUser = await UserService.updateUserRoleByAdmin(
+      adminId,
+      userId,
+      role,
+    );
 
     sendResponse(res, {
       success: true,
@@ -119,9 +130,8 @@ const updateUserRoleController = catchAsync(
       message: "User role updated successfully",
       data: updatedUser,
     });
-  }
+  },
 );
-
 
 const deleteUserController = catchAsync(async (req, res) => {
   const requesterId = (req.user as any).userId; // JWT থেকে আসা

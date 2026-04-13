@@ -1,4 +1,4 @@
-import { AuthJwtPayload } from "./auth.types";
+import type { AuthJwtPayload } from "./auth.types";
 
 declare global {
   namespace Express {
@@ -7,3 +7,5 @@ declare global {
     }
   }
 }
+
+export {};

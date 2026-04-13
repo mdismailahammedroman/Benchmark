@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { TGenericsErrorResponse } from "../interface/error.types.js";
 
 

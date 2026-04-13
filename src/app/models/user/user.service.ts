@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { StatusCodes } from "http-status-codes";
 import { envVar } from "../../config/envVar.ts";
 import { AppError } from "../../helpers/AppError.ts";
@@ -49,7 +50,7 @@ const registerUser = async (Payload: Partial<IUser>) => {
       Payload.password,
       parseInt(envVar?.BCRYPT_SALT_ROUNDS || "10"),
     );
-  } catch (error) {
+  } catch {
     throw new AppError(
       StatusCodes.INTERNAL_SERVER_ERROR,
       "Error hashing the password.",

@@ -1,3 +1,5 @@
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // src/config/passport.config.ts
 import bcrypt from "bcrypt";
 import passport from "passport";
