@@ -4,33 +4,31 @@ import fs from "fs";
 import path from "path";
 import { envVar } from "../config/envVar.ts";
 
+// Set Send Grid API Key
 sgMail.setApiKey(envVar.SENDGRID.SENDGRID_API_KEY);
-
+console.log("API Key: ", process.env.SENDGRID_API_KEY);
+console.log("From Email: ", process.env.SENDGRID_FROM_EMAIL);
 type TemplateData = Record<string, unknown>;
 
-// compile HBS template
-export const compileTemplate = (
-  templateName: string,
-  data: TemplateData
-) => {
+// Compile the Handlebars template with provided data
+export const compileTemplate = (templateName: string, data: TemplateData) => {
   const filePath = path.join(
     process.cwd(),
-    "src/app/templates",
-    `${templateName}.hbs`
+    "src/app/utils/templates",
+    `${templateName}.hbs`,
   );
-
   const source = fs.readFileSync(filePath, "utf-8");
   const template = handlebars.compile(source);
 
   return template(data);
 };
 
-// send email
+// Send email with dynamic content
 export const sendEmail = async (
   to: string,
   subject: string,
   templateName: string,
-  templateData: TemplateData
+  templateData: TemplateData,
 ) => {
   const html = compileTemplate(templateName, templateData);
 

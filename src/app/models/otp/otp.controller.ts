@@ -1,11 +1,10 @@
+import { otpServices } from "./otp.service";
 import type { Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync.ts";
 import { StatusCodes } from "http-status-codes";
 import { sendResponse } from "../../utils/sendResponse.ts";
-import { sendEmail } from "../../utils/email.utils.ts";
-import { storeOtp, verifyOtp } from "./otp.service.ts";
-import { generateOTP } from "../../utils/OtpHelpers.ts";
 
+// Controller to send OTP
 const sendOtpController = catchAsync(async (req: Request, res: Response) => {
   const { email, purpose } = req.body;
 
@@ -17,19 +16,18 @@ const sendOtpController = catchAsync(async (req: Request, res: Response) => {
     });
   }
 
-  const otp = generateOTP();
+  // Store OTP and send email
+  const result = await otpServices.storeOtp(email, purpose);
 
-  await storeOtp(email, otp, purpose);
-
-  await sendEmail(email, "Your OTP Code", "otp", { otp });
-
+  // Send success response
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "OTP sent successfully",
+    message: result.message,
   });
 });
 
+// Controller to verify OTP
 const verifyOtpController = catchAsync(async (req: Request, res: Response) => {
   const { email, otp, purpose } = req.body;
 
@@ -37,24 +35,26 @@ const verifyOtpController = catchAsync(async (req: Request, res: Response) => {
     return sendResponse(res, {
       success: false,
       statusCode: StatusCodes.BAD_REQUEST,
-      message: "Email, OTP and purpose are required",
+      message: "Email, OTP, and purpose are required",
     });
   }
 
-  const isValid = await verifyOtp(email, otp, purpose);
+  // Call verifyOtp service method
+  const result = await otpServices.verifyOtp(email, otp, purpose);
 
-  if (!isValid) {
+  if (!result.success) {
     return sendResponse(res, {
       success: false,
       statusCode: StatusCodes.UNAUTHORIZED,
-      message: "Invalid or expired OTP",
+      message: "Sent Otp Successfully",
     });
   }
 
+  // Send success response
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "OTP verified successfully",
+    message: result.message, // Send success message from service
   });
 });
 
