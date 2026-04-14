@@ -101,14 +101,17 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
   const user = req.user as any;
   const userId = user.userId;
   const { oldPassword, newPassword } = req.body;
-  const result = await authServices.changePassword(userId, oldPassword, newPassword);
-  sendResponse(res,{
-    success:result.success,
-    statusCode:StatusCodes.OK,
-    message:result.message,
-    data:result
-
-  })
+  const result = await authServices.changePassword(
+    userId,
+    oldPassword,
+    newPassword,
+  );
+  sendResponse(res, {
+    success: result.success,
+    statusCode: StatusCodes.OK,
+    message: result.message,
+    data: result,
+  });
 });
 // 🔹 Logout
 const logout = catchAsync(async (req: Request, res: Response) => {

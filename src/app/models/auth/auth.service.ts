@@ -31,7 +31,7 @@ const forgotPassword = async (email: string) => {
   }
 
   const otp = generateOTP();
-  const otpHash = await bcrypt.hash(otp, 10);
+  const otpHash = await bcrypt.hash(otp,  Number(envVar.BCRYPT_SALT_ROUNDS));
 
   const record: OtpRecord = {
     email: cleanEmail,
@@ -72,7 +72,7 @@ const resetPassword = async (email: string, newPassword: string) => {
 
   if (!user) throw new AppError(StatusCodes.NOT_FOUND, "User not found");
 
-  user.password = await bcrypt.hash(newPassword, 10);
+  user.password = await bcrypt.hash(newPassword,  Number(envVar.BCRYPT_SALT_ROUNDS));
   await user.save();
 
   // ✅ clear flag after success
@@ -99,7 +99,7 @@ const changePassword = async (
   if (!match)
     throw new AppError(StatusCodes.BAD_REQUEST, "Old password incorrect");
 
-  user.password = await bcrypt.hash(newPassword, 10);
+  user.password = await bcrypt.hash(newPassword,  Number(envVar.BCRYPT_SALT_ROUNDS));
   await user.save();
 
   await sendEmail(user.email, "Password Changed", "password_changed", {
