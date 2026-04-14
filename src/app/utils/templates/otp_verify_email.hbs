@@ -2,7 +2,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Verify Your Email</title>
+    <title>Welcome to {{appName}}</title>
     <style>
       body {
         margin: 0;
@@ -101,9 +101,16 @@
   <body>
     <div class="container">
       <div class="card">
-        <div class="logo">{{appName}}</div>
+        <div
+          style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;"
+        >
+          <img src="{{logo}}" alt="logo" style="height:40px;" />
+          <span style="font-size:22px;font-weight:700;color:#2563eb;">
+            {{appName}}
+          </span>
+        </div>
 
-        <h2>Email Verification Request 📧</h2>
+        <h2>Welcome {{name}}! 🎉</h2>
 
         <p>{{description}}</p>
 
@@ -123,10 +130,7 @@
         <div class="divider"></div>
 
         <div class="footer">
-          ©
-          {{year}}
-          {{appName}}
-          · All rights reserved
+          © {{year}} {{appName}} · All rights reserved
         </div>
       </div>
     </div>

@@ -13,56 +13,44 @@ import type { OtpPurpose } from "../otp/otp.interface.ts";
 
 // Register User and Send OTP
 const registerUser = async (Payload: Partial<IUser>) => {
-  // Ensure required fields are provided
-  if (!Payload.email) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Email is required for registration.");
-  }
+  if (!Payload.email)
+    throw new AppError(StatusCodes.BAD_REQUEST, "Email required");
 
-  if (!Payload.password) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Password is required for registration.");
-  }
+  if (!Payload.password)
+    throw new AppError(StatusCodes.BAD_REQUEST, "Password required");
 
-  // Check if user already exists based on email
   const existingUser = await User.findOne({ email: Payload.email });
-  if (existingUser) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "User already exists with this email.");
-  }
 
-  // Ensure that Payload.password is defined and is a string before passing it to bcrypt.hash()
-  if (typeof Payload.password !== 'string') {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Password must be a valid string.");
-  }
+  if (existingUser)
+    throw new AppError(StatusCodes.BAD_REQUEST, "User already exists");
 
-  // Hash the password with try-catch to handle unexpected errors
-  let hashedPassword;
-  try {
-    hashedPassword = await bcrypt.hash(
-      Payload.password,
-      parseInt(envVar?.BCRYPT_SALT_ROUNDS || "10")
-    );
-  } catch (err) {
-    throw new AppError(StatusCodes.INTERNAL_SERVER_ERROR, `Error hashing the password.${err}`);
-  }
+  // hash password
+  const hashedPassword = await bcrypt.hash(
+    Payload.password,
+    parseInt(envVar.BCRYPT_SALT_ROUNDS || "10")
+  );
 
-  // Create new user
+  // create user
   const newUser = await User.create({
     ...Payload,
-    password: hashedPassword, // Store the hashed password
-    status: UserStatus.PENDING, // Assuming user starts with a pending status
+    password: hashedPassword,
+    status: UserStatus.PENDING,
+    isVerified: false,
   });
 
-  // Define OTP Purpose
-  const purpose: OtpPurpose = "NEW_USER_VERIFY"; // You can choose other purposes here
+  // 🔥 OTP PURPOSE
+  const purpose: OtpPurpose = "NEW_USER_VERIFY";
 
-  // Step 2: Store OTP in Redis (or DB)
-  await otpServices.storeOtp(newUser.email, purpose);
+  // ✅ IMPORTANT FIX: use real OTP function
+  await otpServices.sendOtpForNewUser(newUser.email, purpose);
 
- 
-  // Return the user info (excluding password)
   const safeUser = await User.findById(newUser._id).select("-password");
 
-  return safeUser;
+  return {
+    user: safeUser,
+  };
 };
+
 
 // Get My Profile
 const getMyProfile = async (userId: string) => {

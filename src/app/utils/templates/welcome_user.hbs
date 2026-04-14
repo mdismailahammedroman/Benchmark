@@ -101,24 +101,24 @@
   <body>
     <div class="container">
       <div class="card">
-        <div class="logo">{{appName}}</div>
-
-        <h2>Welcome {{name}}! 🎉</h2>
-
-        <p>{{description}}</p>
-
-        <div class="otp-box">
-          <div class="otp">{{otp}}</div>
+        <div
+          style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;"
+        >
+          <img src="{{logo}}" alt="logo" style="height:40px;" />
+          <span style="font-size:22px;font-weight:700;color:#2563eb;">
+            {{appName}}
+          </span>
         </div>
 
-        <div class="expiry">
-          ⏳ This code expires in
-          <strong>{{expiry}} minutes</strong>
-        </div>
+    <h2>🎉 Welcome {{name}}!</h2>
 
-        <p class="warning">
-          If you didn’t request this code, you can safely ignore this email.
-        </p>
+    <p>{{description}}</p>
+
+    <p><strong>Email:</strong> {{email}}</p>
+
+    <br/>
+
+    <p>We’re happy to have you onboard 🚀</p>
 
         <div class="divider"></div>
 

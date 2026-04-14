@@ -1,5 +1,5 @@
 // otp/otp.types.ts
-export type OtpPurpose = "NEW_USER_VERIFY" | "FORGOT_PASSWORD" | "VERIFY_EMAIL" | "NEW_DEVICE_LOGIN" | "RESET_PASSWORD_WITH_LINK";
+export type OtpPurpose = "NEW_USER_VERIFY" | "FORGOT_PASSWORD" |  "NEW_DEVICE_LOGIN" | "RESET_PASSWORD";
 
 export interface OtpRecord {
   email: string;

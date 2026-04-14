@@ -43,15 +43,27 @@
   <body>
     <div class="container">
       <div class="card">
+        <div
+          style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;"
+        >
+          <img src="{{logo}}" alt="logo" style="height:40px;" />
+          <span style="font-size:22px;font-weight:700;color:#2563eb;">
+            {{appName}}
+          </span>
+        </div>
         <div class="header">New Device Login Detected</div>
         <div class="message">
           Dear User,<br /><br />
-          We noticed a login to your account from a new device. If this was you, no action is needed.
+          We noticed a login to your account from a new device. If this was you,
+          no action is needed.
           <br /><br />
-          If you did not attempt to log in, please contact our support team immediately.
+          If you did not attempt to log in, please contact our support team
+          immediately.
         </div>
         <div class="footer">
-          &copy; {{year}} {{appName}}. All rights reserved.
+          &copy;
+          {{year}}
+          {{appName}}. All rights reserved.
         </div>
       </div>
     </div>

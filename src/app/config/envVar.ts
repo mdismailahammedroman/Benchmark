@@ -15,6 +15,8 @@ interface SENDGRID_TYPE {
   SENDGRID_FROM_NAME: string;
 }
 interface EnvVar {
+  APP_NAME: string;
+  APP_LOGO: string;
   PORT: string;
   NODE_ENV: string;
   MONGO_URI: string;
@@ -35,6 +37,8 @@ interface EnvVar {
 
 const loadEnvVariables = (): EnvVar => {
   const requiredEnvVars: string[] = [
+    "APP_NAME",
+    "APP_LOGO",
     "PORT",
     "NODE_ENV",
     "MONGO_URI",
@@ -66,6 +70,8 @@ const loadEnvVariables = (): EnvVar => {
     }
   });
   return {
+    APP_NAME: process.env.APP_NAME as string,
+    APP_LOGO: process.env.APP_LOGO  as string,
     PORT: process.env.PORT as string,
     NODE_ENV: process.env.NODE_ENV as string,
     MONGO_URI: process.env.MONGO_URI as string,
