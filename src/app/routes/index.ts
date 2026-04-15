@@ -1,0 +1,30 @@
+import { Router } from "express";
+import { userRoutes } from "../modules/user/user.route";
+import { authRouter } from "../modules/auth/auth.router";
+import { otpRoutes } from "../modules/otp/otp.route";
+import { companyRoutes } from "../modules/company/company.route";
+
+export const routers = Router();
+
+const moduleRoutes = [
+  {
+    path: "/user",
+    route: userRoutes,
+  },
+  {
+    path: "/auth",
+    route: authRouter,
+  },
+  {
+    path: "/otp",
+    route: otpRoutes,
+  },
+  {
+    path: "/company",
+    route: companyRoutes,
+  },
+];
+
+moduleRoutes.forEach((r) => {
+  routers.use(r.path, r.route);
+});

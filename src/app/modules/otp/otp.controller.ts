@@ -1,0 +1,77 @@
+import type {  Request, Response } from "express";
+import { catchAsync } from "../../utils/catchAsync";
+import { otpServices } from "./otp.service";
+import { sendResponse } from "../../utils/sendResponse";
+import { StatusCodes } from "http-status-codes";
+
+
+/* =========================
+   SEND OTP (NEW USER)
+========================= */
+const sendOtpForNewUser = catchAsync(async (req: Request, res: Response) => {
+  const { email } = req.body;
+
+  const result = await otpServices.sendOtpForNewUser(email);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: result.message,
+    data: result,
+  });
+});
+
+
+
+
+/* =========================
+   VERIFY OTP
+========================= */
+const verifyNewUserOtp = catchAsync(async (req: Request, res: Response) => {
+  const { email, otp } = req.body;
+
+  const result = await otpServices.verifyNewUserOtp(email, otp);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: result.message,
+    data: result,
+  });
+});
+
+/* =========================
+   NEW DEVICE LOGIN EMAIL
+========================= */
+const newDeviceLogin = catchAsync(async (req: Request, res: Response) => {
+  const { email, deviceInfo } = req.body;
+
+  const result = await otpServices.newDeviceLogin(email, deviceInfo);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Email sent",
+    data: result,
+  });
+});
+
+const verifyForgotPasswordOtp = catchAsync(async (req: Request, res: Response) => {
+  const { email, otp } = req.body;
+
+  const result = await otpServices.verifyForgotPasswordOtp(email, otp);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: result.success ? "OTP verified" : result.message,
+    data: result,
+  });
+});
+
+export const otpController = {
+  sendOtpForNewUser,
+  verifyNewUserOtp,
+  newDeviceLogin,
+  verifyForgotPasswordOtp,
+};
