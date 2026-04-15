@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import {
   userRole,
   UserStatus,
@@ -32,6 +32,11 @@ const userSchema = new mongoose.Schema<IUser>(
     },
     password: {
       type: String,
+      required: true,
+    },
+    company: {
+      type: Schema.Types.ObjectId,
+      ref: "Company",
       required: true,
     },
     role: {

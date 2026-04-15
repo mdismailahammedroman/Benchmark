@@ -1,17 +1,17 @@
 import type {  Request, Response } from "express";
-
-import { catchAsync } from "../../utils/catchAsync.ts";
-import { otpServices } from "./otp.service.ts";
-import { sendResponse } from "../../utils/sendResponse.ts";
+import { catchAsync } from "../../utils/catchAsync";
+import { otpServices } from "./otp.service";
+import { sendResponse } from "../../utils/sendResponse";
 import { StatusCodes } from "http-status-codes";
+
 
 /* =========================
    SEND OTP (NEW USER)
 ========================= */
 const sendOtpForNewUser = catchAsync(async (req: Request, res: Response) => {
-  const { email, purpose } = req.body;
+  const { email } = req.body;
 
-  const result = await otpServices.sendOtpForNewUser(email, purpose);
+  const result = await otpServices.sendOtpForNewUser(email);
 
   sendResponse(res, {
     success: true,
@@ -27,10 +27,10 @@ const sendOtpForNewUser = catchAsync(async (req: Request, res: Response) => {
 /* =========================
    VERIFY OTP
 ========================= */
-const verifyOtp = catchAsync(async (req: Request, res: Response) => {
-  const { email, otp, purpose } = req.body;
+const verifyNewUserOtp = catchAsync(async (req: Request, res: Response) => {
+  const { email, otp } = req.body;
 
-  const result = await otpServices.verifyOtp(email, otp, purpose);
+  const result = await otpServices.verifyNewUserOtp(email, otp);
 
   sendResponse(res, {
     success: true,
@@ -71,7 +71,7 @@ const verifyForgotPasswordOtp = catchAsync(async (req: Request, res: Response) =
 
 export const otpController = {
   sendOtpForNewUser,
-  verifyOtp,
+  verifyNewUserOtp,
   newDeviceLogin,
   verifyForgotPasswordOtp,
 };

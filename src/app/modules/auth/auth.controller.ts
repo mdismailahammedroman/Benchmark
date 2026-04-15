@@ -1,19 +1,17 @@
-import { otpServices } from "./../otp/otp.service";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// src/app/controllers/auth.controller.ts
-import passport from "../../config/passport.config.ts"; // core passport import
-import type { NextFunction, Request, Response } from "express";
-import { catchAsync } from "../../utils/catchAsync.ts";
-import { AppError } from "../../helpers/AppError.ts";
+
+
+import type { NextFunction, Response,Request } from "express";
+import { catchAsync } from "../../utils/catchAsync";
+import passport from "passport";
+import { AppError } from "../../helpers/AppError";
 import { StatusCodes } from "http-status-codes";
-import {
-  createUserTokens,
-  deleteUserRefreshToken,
-} from "../../utils/authToken.ts";
-import { clearAuthCookies, setCookies } from "../../utils/setCookie.ts";
-import { sendResponse } from "../../utils/sendResponse.ts";
-import { redisClient } from "../../config/redis.config.ts";
-import { authServices } from "./auth.service.ts";
+import { createUserTokens, deleteUserRefreshToken } from "../../utils/authToken";
+import { clearAuthCookies, setCookies } from "../../utils/setCookie";
+import { redisClient } from "../../config/redis.config";
+import { otpServices } from "../otp/otp.service";
+import { sendResponse } from "../../utils/sendResponse";
+import { authServices } from "./auth.service";
 
 // Login handler
 const credentialLogin = catchAsync(

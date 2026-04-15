@@ -4,7 +4,7 @@
 import bcrypt from "bcrypt";
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import { User } from "../models/user/user.model.ts";
+import { User } from "../modules/user/user.model";
 
 
 // LocalStrategy register

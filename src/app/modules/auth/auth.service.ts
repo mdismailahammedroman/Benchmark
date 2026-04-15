@@ -1,13 +1,15 @@
-import bcrypt from "bcrypt";
+import  bcrypt  from 'bcrypt';
 import { StatusCodes } from "http-status-codes";
-import { AppError } from "../../helpers/AppError.ts";
-import { User } from "../user/user.model.ts";
-import { sendEmail } from "../../utils/email.utils.ts";
-import { envVar } from "../../config/envVar.ts";
-import { getKey, normalizeEmail, OTP_TTL } from "../otp/otp.service.ts";
-import { redisClient } from "../../config/redis.config.ts";
-import { generateOTP } from "../../utils/OtpHelpers.ts";
-import type { OtpPurpose, OtpRecord } from "../otp/otp.interface.ts";
+import { AppError } from "../../helpers/AppError";
+import { getKey, normalizeEmail, OTP_TTL } from "../otp/otp.service";
+import { User } from "../user/user.model";
+import type { OtpPurpose, OtpRecord } from "../otp/otp.interface";
+import { redisClient } from "../../config/redis.config";
+import { generateOTP } from "../../utils/OtpHelpers";
+import { envVar } from "../../config/envVar";
+import { sendEmail } from '../../utils/email.utils';
+
+
 
 /* =========================
    FORGOT PASSWORD OTP

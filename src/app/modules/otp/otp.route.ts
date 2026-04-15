@@ -13,7 +13,7 @@ router.post("/send/new-user-otp", otpController.sendOtpForNewUser);
 /* =========================
    VERIFY OTP
 ========================= */
-router.post("/send/verify-otp", otpController.verifyOtp);
+router.post("/send/verify-otp", otpController.verifyNewUserOtp);
 
 /* =========================
    NEW DEVICE LOGIN EMAIL

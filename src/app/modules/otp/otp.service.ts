@@ -12,8 +12,7 @@ import { generateOTP } from "../../utils/OtpHelpers.ts";
 export const MAX_ATTEMPTS = 5;
 export const OTP_TTL = 300;
 
-export const normalizeEmail = (email: string) =>
-  email.toLowerCase().trim();
+export const normalizeEmail = (email: string) => email.toLowerCase().trim();
 
 export const getKey = (email: string, purpose: OtpPurpose) =>
   `otp:${normalizeEmail(email)}:${purpose}`;
@@ -21,7 +20,7 @@ export const getKey = (email: string, purpose: OtpPurpose) =>
 /* =========================
    SEND OTP (NEW USER)
 ========================= */
-const sendOtpForNewUser = async (email: string, purpose: OtpPurpose) => {
+const sendOtpForNewUser = async (email: string) => {
   const user = await User.findOne({ email });
 
   if (!user) throw new AppError(StatusCodes.NOT_FOUND, "User not found");
@@ -30,6 +29,7 @@ const sendOtpForNewUser = async (email: string, purpose: OtpPurpose) => {
   if (user.status === UserStatus.ACTIVE)
     throw new AppError(StatusCodes.BAD_REQUEST, "Already active");
 
+  const purpose: OtpPurpose = "NEW_USER_VERIFY";
   const key = getKey(email, purpose);
 
   const existing = await redisClient.get(key);
@@ -67,57 +67,34 @@ const sendOtpForNewUser = async (email: string, purpose: OtpPurpose) => {
    FORGOT PASSWORD OTP
 ========================= */
 
-
-
 const sendWelcomeEmail = async (user: any) => {
-  await sendEmail(
-    user.email,
-    `Welcome to ${user.fullName}`,
-    "welcome_user",
-    {
-      appName: "Your App Name",
-      name: user.fullName,
-      email: user.email,
-      description: "Your account has been successfully verified. Welcome aboard!",
-      year: new Date().getFullYear(),
-    }
-  );
+  await sendEmail(user.email, `Welcome to ${user.fullName}`, "welcome_user", {
+    appName: "Your App Name",
+    name: user.fullName,
+    email: user.email,
+    description: "Your account has been successfully verified. Welcome aboard!",
+    year: new Date().getFullYear(),
+  });
 };
 /* =========================
    VERIFY OTP (IMPORTANT FIX)
 ========================= */
-const verifyOtp = async (
-  email: string,
-  otp: string,
-  purpose: OtpPurpose
-) => {
+const verifyNewUserOtp = async (email: string, otp: string) => {
   const cleanEmail = normalizeEmail(email);
-
-  if (purpose === "FORGOT_PASSWORD") {
-    return verifyForgotPasswordOtp(cleanEmail, otp);
-  }
-
-  if (purpose !== "NEW_USER_VERIFY") {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Unsupported OTP purpose");
-  }
+  const purpose: OtpPurpose = "NEW_USER_VERIFY";
 
   const key = getKey(cleanEmail, purpose);
   const data = await redisClient.get(key);
 
   if (!data) {
-    return { success: false, message: "OTP not found" };
+    throw new AppError(StatusCodes.BAD_REQUEST, "OTP not found");
   }
 
   const record: OtpRecord = JSON.parse(data);
 
   if (Date.now() > record.expiresAt) {
     await redisClient.del(key);
-    return { success: false, message: "OTP expired" };
-  }
-
-  if (record.attempts >= MAX_ATTEMPTS) {
-    await redisClient.del(key);
-    return { success: false, message: "Max attempts reached" };
+    throw new AppError(StatusCodes.BAD_REQUEST, "OTP expired");
   }
 
   const isMatch = await bcrypt.compare(otp, record.otpHash);
@@ -125,23 +102,24 @@ const verifyOtp = async (
   if (!isMatch) {
     record.attempts += 1;
     await redisClient.setEx(key, OTP_TTL, JSON.stringify(record));
-    return { success: false, message: "Invalid OTP" };
+    throw new AppError(StatusCodes.BAD_REQUEST, "Invalid OTP");
   }
 
-  // ✅ CLEAR OTP
   await redisClient.del(key);
 
   const user = await User.findOne({ email: cleanEmail });
-  if (!user) return { success: false, message: "User not found" };
+
+  if (!user) throw new AppError(StatusCodes.NOT_FOUND, "User not found");
 
   user.isVerified = true;
   user.status = UserStatus.ACTIVE;
   await user.save();
 
-await sendWelcomeEmail(user)
+  await sendWelcomeEmail(user);
+
   return {
     success: true,
-    message: "OTP verified",
+    message: "Account verified successfully",
   };
 };
 
@@ -150,14 +128,13 @@ await sendWelcomeEmail(user)
 ========================= */
 const newDeviceLogin = async (
   email: string,
-  deviceInfo: { ipAddress: string; userAgent: string }
+  deviceInfo: { ipAddress: string; userAgent: string },
 ) => {
   await sendEmail(email, "New Device Login", "otp_new_device_login", {
     description: `New login from IP: ${deviceInfo.ipAddress}`,
     email,
   });
 };
-
 
 const verifyForgotPasswordOtp = async (email: string, otp: string) => {
   const cleanEmail = normalizeEmail(email);
@@ -203,7 +180,7 @@ const verifyForgotPasswordOtp = async (email: string, otp: string) => {
 export const otpServices = {
   sendOtpForNewUser,
 
-  verifyOtp,
+  verifyNewUserOtp,
   newDeviceLogin,
   verifyForgotPasswordOtp,
 };

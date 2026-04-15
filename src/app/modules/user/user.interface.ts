@@ -1,3 +1,5 @@
+import type mongoose from "mongoose";
+
 export enum userRole {
   ADMIN = "admin",
   USER = "user",
@@ -21,6 +23,9 @@ export interface IUser {
   fullName: string;
   email: string;
   password: string;
+
+    company: mongoose.Types.ObjectId;
+
   role: userRole;
   isVerified: boolean;
   isDeleted: boolean;
@@ -35,7 +40,7 @@ export interface IUser {
   updatedAt: Date;
 }
 
-export interface IUpdateUser{
-  fullName:string;
-  phoneNumber:string;
+export interface IUpdateUser {
+  fullName: string;
+  phoneNumber: string;
 }

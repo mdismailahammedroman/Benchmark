@@ -3,12 +3,13 @@ import { AppError } from "../helpers/AppError.js";
 import { StatusCodes } from "http-status-codes";
 import type { AuthJwtPayload } from "../types/auth.types.js";
 import { verifyAccessToken } from "../utils/jwt.ts";
-import { User } from "../models/user/user.model.ts";
-import { UserStatus } from "../models/user/user.interface.ts";
+import { User } from "../modules/user/user.model.ts";
+import { UserStatus } from "../modules/user/user.interface.ts";
+
 
 export const checkAuth =
   (...allowedRoles: string[]) =>
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, _res: Response, next: NextFunction) => {
     try {
       const token = req.cookies?.accessToken;
 

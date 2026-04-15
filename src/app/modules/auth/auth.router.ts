@@ -1,7 +1,8 @@
-import { checkAuth } from './../../middleware/checkAuth.middleware';
-import express from "express";
-import { authController } from "./auth.controller.ts";
-import { userRole } from '../user/user.interface.ts';
+import express  from 'express';
+import { checkAuth } from "../../middleware/checkAuth.middleware";
+import { authController } from './auth.controller';
+import { userRole } from '../user/user.interface';
+
 
 export const router = express.Router();
 

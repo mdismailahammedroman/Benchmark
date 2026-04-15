@@ -9,40 +9,38 @@ import { pick } from "../../utils/pick.ts";
 import { buildPaginationMeta } from "../../utils/pagination.ts";
 import { QueryBuilder } from "../../utils/queryBuilder.ts";
 import { otpServices } from "../otp/otp.service.ts";
-import type { OtpPurpose } from "../otp/otp.interface.ts";
+
 
 // Register User and Send OTP
-const registerUser = async (Payload: Partial<IUser>) => {
-  if (!Payload.email)
+const registerUser = async (payload: Partial<IUser>) => {
+  if (!payload.email)
     throw new AppError(StatusCodes.BAD_REQUEST, "Email required");
 
-  if (!Payload.password)
+  if (!payload.password)
     throw new AppError(StatusCodes.BAD_REQUEST, "Password required");
 
-  const existingUser = await User.findOne({ email: Payload.email });
+  if (!payload.company)
+    throw new AppError(StatusCodes.BAD_REQUEST, "Company required");
+
+  const existingUser = await User.findOne({ email: payload.email });
 
   if (existingUser)
     throw new AppError(StatusCodes.BAD_REQUEST, "User already exists");
 
   // hash password
   const hashedPassword = await bcrypt.hash(
-    Payload.password,
+    payload.password,
     parseInt(envVar.BCRYPT_SALT_ROUNDS || "10")
   );
 
-  // create user
   const newUser = await User.create({
-    ...Payload,
+    ...payload,
     password: hashedPassword,
     status: UserStatus.PENDING,
     isVerified: false,
   });
 
-  // 🔥 OTP PURPOSE
-  const purpose: OtpPurpose = "NEW_USER_VERIFY";
-
-  // ✅ IMPORTANT FIX: use real OTP function
-  await otpServices.sendOtpForNewUser(newUser.email, purpose);
+  await otpServices.sendOtpForNewUser(newUser.email);
 
   const safeUser = await User.findById(newUser._id).select("-password");
 

@@ -1,7 +1,8 @@
 import { Router } from "express";
-import { userRoutes } from "../models/user/user.route.ts";
-import { authRouter } from "../models/auth/auth.router.ts";
-import { otpRoutes } from "../models/otp/otp.route.ts";
+import { userRoutes } from "../modules/user/user.route";
+import { authRouter } from "../modules/auth/auth.router";
+import { otpRoutes } from "../modules/otp/otp.route";
+import { companyRoutes } from "../modules/company/company.route";
 
 export const routers = Router();
 
@@ -17,6 +18,10 @@ const moduleRoutes = [
   {
     path: "/otp",
     route: otpRoutes,
+  },
+  {
+    path: "/company",
+    route: companyRoutes,
   },
 ];
 
