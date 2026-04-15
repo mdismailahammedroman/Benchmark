@@ -4,12 +4,16 @@ import { envVar } from "../../config/envVar.ts";
 import { AppError } from "../../helpers/AppError.ts";
 import { User } from "./user.model.ts";
 import bcrypt from "bcrypt";
-import { userRole, UserStatus, type IUpdateUser, type IUser } from "./user.interface.ts";
+import {
+  userRole,
+  UserStatus,
+  type IUpdateUser,
+  type IUser,
+} from "./user.interface.ts";
 import { pick } from "../../utils/pick.ts";
 import { buildPaginationMeta } from "../../utils/pagination.ts";
 import { QueryBuilder } from "../../utils/queryBuilder.ts";
 import { otpServices } from "../otp/otp.service.ts";
-
 
 // Register User and Send OTP
 const registerUser = async (payload: Partial<IUser>) => {
@@ -30,7 +34,7 @@ const registerUser = async (payload: Partial<IUser>) => {
   // hash password
   const hashedPassword = await bcrypt.hash(
     payload.password,
-    parseInt(envVar.BCRYPT_SALT_ROUNDS || "10")
+    parseInt(envVar.BCRYPT_SALT_ROUNDS || "10"),
   );
 
   const newUser = await User.create({
@@ -42,13 +46,14 @@ const registerUser = async (payload: Partial<IUser>) => {
 
   await otpServices.sendOtpForNewUser(newUser.email);
 
-  const safeUser = await User.findById(newUser._id).select("-password");
+  const safeUser = await User.findById(newUser._id)
+    .select("-password")
+    .populate("company");
 
   return {
     user: safeUser,
   };
 };
-
 
 // Get My Profile
 const getMyProfile = async (userId: string) => {
@@ -72,7 +77,10 @@ const getMyProfile = async (userId: string) => {
 };
 
 // Update My Profile
-const updateMyProfile = async (userId: string, update: Partial<IUpdateUser>) => {
+const updateMyProfile = async (
+  userId: string,
+  update: Partial<IUpdateUser>,
+) => {
   const existUser = await User.findById(userId).select("-password");
   if (!existUser) {
     throw new AppError(StatusCodes.NOT_FOUND, "User not found");
@@ -93,12 +101,11 @@ const updateMyProfile = async (userId: string, update: Partial<IUpdateUser>) => 
   const updatedUser = await User.findByIdAndUpdate(
     userId,
     { $set: safeUpdate },
-    { new: true, runValidators: true }
+    { new: true, runValidators: true },
   ).select("-password");
 
   return updatedUser;
 };
-
 
 // Admin / User Management
 // GET /api/v1/users → List all users
@@ -128,12 +135,11 @@ const getAllUsers = async (adminId: string, queryParams: any) => {
   const meta = buildPaginationMeta(
     totalCount,
     Number(queryParams.page) || 1,
-    Number(queryParams.limit) || 10
+    Number(queryParams.limit) || 10,
   );
 
   return { users, meta };
 };
-
 
 // Get user profile by admin
 const getUserByAdmin = async (adminId: string, userId: string) => {
@@ -153,13 +159,13 @@ const getUserByAdmin = async (adminId: string, userId: string) => {
   }
 
   return user;
-}; 
+};
 // PATCH /api/v1/users/:id → Update user (admin only)
 
 const updateUserByAdmin = async (
   adminId: string,
   userId: string,
-  update: Partial<IUpdateUser>
+  update: Partial<IUpdateUser>,
 ) => {
   // 1️⃣ Check if requester is admin
   const admin = await User.findById(adminId).select("-password");
@@ -178,7 +184,7 @@ const updateUserByAdmin = async (
   const updatedUser = await User.findByIdAndUpdate(
     userId,
     { $set: safeUpdate },
-    { new: true, runValidators: true }
+    { new: true, runValidators: true },
   ).select("-password");
 
   if (!updatedUser) {
@@ -186,12 +192,12 @@ const updateUserByAdmin = async (
   }
 
   return updatedUser;
-}; 
+};
 
 const updateUserRoleByAdmin = async (
   adminId: string,
   userId: string,
-  newRole: userRole
+  newRole: userRole,
 ) => {
   // 1️⃣ চেক কর admin
   const admin = await User.findById(adminId).select("-password");
@@ -228,7 +234,10 @@ const deleteUser = async (requesterId: string, userId: string) => {
 
   // ✅ Only admin or the user itself can delete
   if (requester.role !== userRole.ADMIN && requesterId !== userId) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized to delete this user");
+    throw new AppError(
+      StatusCodes.UNAUTHORIZED,
+      "You are not authorized to delete this user",
+    );
   }
 
   await User.findByIdAndDelete(userId);

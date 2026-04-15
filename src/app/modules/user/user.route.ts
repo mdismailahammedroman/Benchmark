@@ -2,11 +2,14 @@ import express from "express";
 import { userController } from "./user.controller.ts";
 import { checkAuth } from "../../middleware/checkAuth.middleware.ts";
 import { userRole } from "./user.interface.ts";
+import { zodValidateRequest } from "../../middleware/validateRequest.ts";
+import { userCreateValidation } from "./user.validate.ts";
 
 export const router = express.Router();
 
 // 🔹 Public routes
-router.post("/register", userController.registerUser);
+router.post("/register",  zodValidateRequest(userCreateValidation),
+ userController.registerUser);
 
 // 🔹 User self routes (any authenticated user)
 router.get(

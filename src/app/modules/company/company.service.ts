@@ -2,17 +2,19 @@
 import { Company } from "./company.model";
 import { AppError } from "../../helpers/AppError";
 import { StatusCodes } from "http-status-codes";
+import type { ICompany } from "./company.interface";
 
 // CREATE
-const createCompany = async (payload: any) => {
-  const exist = await Company.findOne({ email: payload.email });
+const createCompany = async (payload: Partial<ICompany>) => {
+  const exist = await Company.findOne({
+    companyEmail: payload.companyEmail,
+  });
 
   if (exist) {
     throw new AppError(StatusCodes.BAD_REQUEST, "Company already exists");
   }
 
   const result = await Company.create(payload);
-
   return result;
 };
 

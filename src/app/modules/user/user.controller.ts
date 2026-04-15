@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type {  Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync.ts";
-import { userCreateValidation } from "./user.validate.ts";
 import { UserService } from "./user.service.ts";
 import { sendResponse } from "../../utils/sendResponse.ts";
 import { StatusCodes } from "http-status-codes";
@@ -11,9 +10,9 @@ import type { IUpdateUser } from "./user.interface.ts";
 // Register User
 const registerUser = catchAsync(
   async (req: Request, res: Response, ) => {
-    const validatedData = userCreateValidation.parse(req.body);
 
-    const result = await UserService.registerUser(validatedData);
+
+    const result = await UserService.registerUser(req.body);
 
     sendResponse(res, {
       success: true,
