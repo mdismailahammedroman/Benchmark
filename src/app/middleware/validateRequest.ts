@@ -1,14 +1,26 @@
-import type{ NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { ZodObject } from "zod";
 
 export const zodValidateRequest =
-  (zodSchema: ZodObject) =>
+  (schema: ZodObject) =>
   async (req: Request, _res: Response, next: NextFunction) => {
     try {
-      if (req.body?.data) {
-        req.body = JSON.parse(req.body.data);
+      let data = req.body;
+
+      // form-data / string support
+      if (typeof data === "string") {
+        data = JSON.parse(data);
       }
-      req.body = await zodSchema.parseAsync(req.body);
+
+      // support nested { body: {...} }
+      if (data?.body) {
+        data = data.body;
+      }
+
+      const parsed = await schema.parseAsync(data);
+
+      req.body = parsed;
+
       next();
     } catch (err) {
       next(err);

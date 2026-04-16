@@ -5,7 +5,7 @@ const companySchema = new Schema<ICompany>(
   {
     companyName: { type: String, required: true },
 
-    companyEmail: {
+        companyEmail: {
       type: String,
       required: true,
       unique: true,
@@ -13,6 +13,7 @@ const companySchema = new Schema<ICompany>(
       trim: true,
       index: true,
     },
+
 
     companyPhone: { type: String, required: true },
 

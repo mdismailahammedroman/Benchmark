@@ -17,7 +17,7 @@ passport.use(
           return done(null, false, { message: "Email and password are required." });
         }
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email }).select("+password");
         if (!user || !user.password) {
           return done(null, false, { message: "Incorrect email or password." });
         }

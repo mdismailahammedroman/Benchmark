@@ -6,18 +6,22 @@ import type { ICompany } from "./company.interface";
 
 // CREATE
 const createCompany = async (payload: Partial<ICompany>) => {
-  const exist = await Company.findOne({
-    companyEmail: payload.companyEmail,
-  });
+  if (!payload.companyEmail) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Company email required");
+  }
 
-  if (exist) {
+  const email = payload.companyEmail.toLowerCase().trim();
+
+  const exists = await Company.findOne({ companyEmail: email });
+  if (exists) {
     throw new AppError(StatusCodes.BAD_REQUEST, "Company already exists");
   }
 
-  const result = await Company.create(payload);
-  return result;
+  return await Company.create({
+    ...payload,
+    companyEmail: email,
+  });
 };
-
 // GET ALL
 const getAllCompanies = async () => {
   return await Company.find().sort({ createdAt: -1 });

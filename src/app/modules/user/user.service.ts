@@ -17,41 +17,34 @@ import { otpServices } from "../otp/otp.service.ts";
 
 // Register User and Send OTP
 const registerUser = async (payload: Partial<IUser>) => {
-  if (!payload.email)
-    throw new AppError(StatusCodes.BAD_REQUEST, "Email required");
-
-  if (!payload.password)
-    throw new AppError(StatusCodes.BAD_REQUEST, "Password required");
-
-  if (!payload.company)
-    throw new AppError(StatusCodes.BAD_REQUEST, "Company required");
+  if (!payload.email || !payload.password || !payload.company || !payload.fullName) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Missing required fields");
+  }
 
   const existingUser = await User.findOne({ email: payload.email });
 
-  if (existingUser)
+  if (existingUser) {
     throw new AppError(StatusCodes.BAD_REQUEST, "User already exists");
+  }
 
-  // hash password
   const hashedPassword = await bcrypt.hash(
     payload.password,
-    parseInt(envVar.BCRYPT_SALT_ROUNDS || "10"),
+    parseInt(envVar.BCRYPT_SALT_ROUNDS || "10")
   );
 
   const newUser = await User.create({
-    ...payload,
+    fullName: payload.fullName,
+    email: payload.email,
     password: hashedPassword,
+    company: payload.company,
     status: UserStatus.PENDING,
     isVerified: false,
   });
 
   await otpServices.sendOtpForNewUser(newUser.email);
 
-  const safeUser = await User.findById(newUser._id)
-    .select("-password")
-    .populate("company");
-
   return {
-    user: safeUser,
+    user: await User.findById(newUser._id).select("-password").populate("company"),
   };
 };
 

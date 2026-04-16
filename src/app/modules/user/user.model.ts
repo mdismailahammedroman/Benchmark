@@ -1,13 +1,17 @@
 import mongoose, { Schema } from "mongoose";
-import { userRole, UserStatus, type IAuthProvider, type IUser } from "./user.interface";
-
+import {
+  userRole,
+  UserStatus,
+  type IAuthProvider,
+  type IUser,
+} from "./user.interface";
 
 const authProviderSchema = new Schema<IAuthProvider>(
   {
     provider: { type: String, required: true },
     providerId: { type: String, required: true },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const userSchema = new Schema<IUser>(
@@ -26,7 +30,7 @@ const userSchema = new Schema<IUser>(
     password: {
       type: String,
       required: true,
-      select: false,
+      select:false
     },
 
     company: {
@@ -59,7 +63,7 @@ const userSchema = new Schema<IUser>(
     phoneNumber: String,
     updatedBy: String,
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export const User = mongoose.model<IUser>("User", userSchema);
