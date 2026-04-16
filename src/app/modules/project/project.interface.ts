@@ -12,6 +12,15 @@ export enum SectionName {
   REAR = "Rear",
 }
 
+export interface Threshold {
+  eastingWarning: number;
+  northingWarning: number;
+  levelWarning: number;
+  eastingAlert: number;
+  northingAlert: number;
+  levelAlert: number;
+}
+
 export interface IProject {
   clientId: mongoose.Types.ObjectId;
   projectName: string;

@@ -5,21 +5,22 @@ import { StatusCodes } from "http-status-codes";
 import type { ICompany } from "./company.interface";
 
 // CREATE
-const createCompany = async (payload: Partial<ICompany>) => {
-  if (!payload.companyEmail) {
+const createCompany = async (payload: Partial<ICompany>, userId:string) => {
+  if (!payload.email) {
     throw new AppError(StatusCodes.BAD_REQUEST, "Company email required");
   }
 
-  const email = payload.companyEmail.toLowerCase().trim();
+  const email = payload.email.toLowerCase().trim();
 
-  const exists = await Company.findOne({ companyEmail: email });
+  const exists = await Company.findOne({ email });
   if (exists) {
     throw new AppError(StatusCodes.BAD_REQUEST, "Company already exists");
   }
 
   return await Company.create({
     ...payload,
-    companyEmail: email,
+    email,
+      createdBy: userId, 
   });
 };
 // GET ALL

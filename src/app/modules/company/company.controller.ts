@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Request, Response } from "express";
 import { companyServices } from "./company.service";
 import { catchAsync } from "../../utils/catchAsync";
@@ -6,7 +7,10 @@ import { StatusCodes } from "http-status-codes";
 
 // CREATE
 const createCompany = catchAsync(async (req: Request, res: Response) => {
-  const result = await companyServices.createCompany(req.body);
+  
+    const user = req.user as any;
+    const userId= user.userId
+  const result = await companyServices.createCompany(req.body,userId);
 
   sendResponse(res, {
     success: true,
