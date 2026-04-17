@@ -6,12 +6,17 @@ import { verifyAccessToken } from "../utils/jwt.ts";
 import { User } from "../modules/user/user.model.ts";
 import { UserStatus } from "../modules/user/user.interface.ts";
 
-
 export const checkAuth =
   (...allowedRoles: string[]) =>
   async (req: Request, _res: Response, next: NextFunction) => {
     try {
-      const token = req.cookies?.accessToken;
+      const cookieToken = req.cookies?.accessToken;
+
+      const headerToken = req.headers.authorization?.startsWith("Bearer ")
+        ? req.headers.authorization.split(" ")[1]
+        : null;
+
+      const token = cookieToken || headerToken;
 
       if (!token) {
         throw new AppError(
@@ -20,21 +25,21 @@ export const checkAuth =
         );
       }
 
-      // ✅ Verify token
       const decoded = verifyAccessToken(token) as AuthJwtPayload;
 
       if (!decoded?.userId) {
-        throw new AppError(StatusCodes.UNAUTHORIZED, "Invalid or expired token");
+        throw new AppError(
+          StatusCodes.UNAUTHORIZED,
+          "Invalid or expired token",
+        );
       }
 
-      // ✅ Check user exists
       const user = await User.findById(decoded.userId);
 
       if (!user) {
         throw new AppError(StatusCodes.UNAUTHORIZED, "User not found");
       }
 
-      // ✅ Status check
       if (
         user.status === UserStatus.BLOCKED ||
         user.status === UserStatus.PENDING
@@ -42,7 +47,6 @@ export const checkAuth =
         throw new AppError(StatusCodes.FORBIDDEN, `User is ${user.status}`);
       }
 
-      // ✅ Deleted check
       if (user.isDeleted) {
         throw new AppError(
           StatusCodes.FORBIDDEN,
@@ -50,16 +54,18 @@ export const checkAuth =
         );
       }
 
-      // ✅ Role-based authorization
-      if (allowedRoles.length && !allowedRoles.includes(decoded.role)) {
+      // 🔥 FIXED: use DB role
+      if (allowedRoles.length && !allowedRoles.includes(user.role)) {
         throw new AppError(
           StatusCodes.FORBIDDEN,
           "You are not authorized to access this route",
         );
       }
 
-      // ✅ Attach user to request
-      req.user = decoded;
+      req.user = {
+        userId: user._id.toString(),
+        role: user.role,
+      };
 
       next();
     } catch (error) {

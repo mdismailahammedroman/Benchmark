@@ -3,7 +3,12 @@ import { envVar } from "../../config/envVar";
 import { AppError } from "../../helpers/AppError";
 import { User } from "./user.model";
 import bcrypt from "bcrypt";
-import { userRole, UserStatus, type IUpdateUser, type IUser } from "./user.interface";
+import {
+  userRole,
+  UserStatus,
+  type IUpdateUser,
+  type IUser,
+} from "./user.interface";
 import { pick } from "../../utils/pick";
 import { buildPaginationMeta } from "../../utils/pagination";
 import { QueryBuilder } from "../../utils/queryBuilder";
@@ -27,9 +32,9 @@ const registerUser = async (payload: Partial<IUser>) => {
 
   const newUser = await User.create({
     fullName: payload.fullName,
-    email:    payload.email,
+    email: payload.email,
     password: hashedPassword,
-    status:   UserStatus.PENDING,
+    status: UserStatus.PENDING,
     isVerified: false,
   });
 
@@ -60,7 +65,10 @@ const getMyProfile = async (userId: string) => {
 };
 
 // ── Update My Profile ─────────────────────────────────────────────────────
-const updateMyProfile = async (userId: string, update: Partial<IUpdateUser>) => {
+const updateMyProfile = async (
+  userId: string,
+  update: Partial<IUpdateUser>,
+) => {
   const existUser = await User.findById(userId).select("-password");
   if (!existUser) {
     throw new AppError(StatusCodes.NOT_FOUND, "User not found");
@@ -73,21 +81,30 @@ const updateMyProfile = async (userId: string, update: Partial<IUpdateUser>) => 
   }
 
   const allowedFields: (keyof IUpdateUser)[] = [
-    "fullName", "phoneNumber", "address", "profilePicture",
+    "fullName",
+    "phoneNumber",
+    "address",
+    "profilePicture",
   ];
   const safeUpdate = pick(update, allowedFields);
 
   const updatedUser = await User.findByIdAndUpdate(
     userId,
     { $set: safeUpdate },
-    { new: true, runValidators: true },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
   ).select("-password");
 
   return updatedUser;
 };
 
 // ── Admin: Get All Users ──────────────────────────────────────────────────
-const getAllUsers = async (adminId: string, queryParams: Record<string, unknown>) => {
+const getAllUsers = async (
+  adminId: string,
+  queryParams: Record<string, unknown>,
+) => {
   const admin = await User.findById(adminId);
   if (!admin) {
     throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
@@ -113,7 +130,7 @@ const getAllUsers = async (adminId: string, queryParams: Record<string, unknown>
 
   const meta = buildPaginationMeta(
     totalCount,
-    Number(queryParams.page)  || 1,
+    Number(queryParams.page) || 1,
     Number(queryParams.limit) || 10,
   );
 
@@ -150,14 +167,17 @@ const updateUserByAdmin = async (
   }
 
   const allowedFields: (keyof IUpdateUser)[] = [
-    "fullName", "phoneNumber", "address", "profilePicture",
+    "fullName",
+    "phoneNumber",
+    "address",
+    "profilePicture",
   ];
   const safeUpdate = pick(update, allowedFields);
 
   const updatedUser = await User.findByIdAndUpdate(
     userId,
     { $set: safeUpdate },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   ).select("-password");
 
   if (!updatedUser) {
@@ -182,17 +202,32 @@ const updateUserRoleByAdmin = async (
     throw new AppError(StatusCodes.BAD_REQUEST, "Invalid role value");
   }
 
-  const user = await User.findByIdAndUpdate(
-    userId,
-    { role: newRole },
-    { new: true },
-  ).select("-password");
-
+  const user = await User.findById(userId);
   if (!user) {
     throw new AppError(StatusCodes.NOT_FOUND, "User not found");
   }
 
-  return user;
+  // 👉 same role case
+  if (user.role === newRole) {
+    return {
+      updated: false,
+      user: null,
+    };
+  }
+
+  const updatedUser = await User.findByIdAndUpdate(
+    userId,
+    { role: newRole },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  ).select("-password");
+
+  return {
+    updated: true,
+    user: updatedUser,
+  };
 };
 
 // ── Delete User (soft) ────────────────────────────────────────────────────
@@ -215,7 +250,7 @@ const deleteUser = async (requesterId: string, userId: string) => {
   // ✅ Soft delete — preserves referential integrity
   await User.findByIdAndUpdate(userId, {
     isDeleted: true,
-    status:    UserStatus.BLOCKED,
+    status: UserStatus.BLOCKED,
   });
 
   return { message: "User deleted successfully" };

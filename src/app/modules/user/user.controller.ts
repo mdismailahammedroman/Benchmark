@@ -117,20 +117,28 @@ const updateUserRoleController = catchAsync(
     const userId = req.params.id as string;
     const { role } = req.body; // নতুন role
 
-    const updatedUser = await UserService.updateUserRoleByAdmin(
-      adminId,
-      userId,
-      role,
-    );
+ const result = await UserService.updateUserRoleByAdmin(
+    adminId,
+    userId,
+    role,
+  );
 
-    sendResponse(res, {
+  if (!result.updated) {
+    return sendResponse(res, {
       success: true,
       statusCode: StatusCodes.OK,
-      message: "User role updated successfully",
-      data: updatedUser,
+      message: "User already has this role",
+      data: null,
     });
-  },
-);
+  }
+
+  return sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "User role updated successfully",
+    data: result.user,
+  });
+});
 
 const deleteUserController = catchAsync(async (req, res) => {
   const requesterId = (req.user as any).userId; // JWT থেকে আসা

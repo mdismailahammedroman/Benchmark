@@ -1,7 +1,7 @@
 import { Document, Types } from "mongoose";
 
 export interface ICompany extends Document {
-  _id: Types.ObjectId;
+  id: string;
 
   name: string;
   email: string;
