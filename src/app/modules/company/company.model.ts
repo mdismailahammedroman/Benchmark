@@ -1,18 +1,18 @@
-import { Schema, model} from "mongoose";
+import { Schema, model } from "mongoose";
 import type { ICompany } from "./company.interface";
 
 const companySchema = new Schema<ICompany>(
   {
     name: {
       type: String,
-      required: true,
+      required: [true, "Company name is required"],
       trim: true,
       maxlength: 100,
     },
 
     email: {
       type: String,
-      required: true,
+      required: [true, "Company email is required"],
       lowercase: true,
       trim: true,
     },
@@ -42,14 +42,12 @@ const companySchema = new Schema<ICompany>(
     isActive: {
       type: Boolean,
       default: true,
-      index: true,
     },
 
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
     },
 
     updatedBy: {
@@ -59,30 +57,33 @@ const companySchema = new Schema<ICompany>(
     },
 
     reportBranding: {
-      companyNameOnReport: String,
-      tagline: String,
+      companyNameOnReport: {
+        type: String,
+        trim: true,
+      },
+      tagline: {
+        type: String,
+        trim: true,
+      },
     },
   },
   {
     timestamps: true,
-    toJSON: {
-      virtuals: true,
-      versionKey: false,
-      transform: function (_doc, ret) {
-        ret.id = ret._id.toString(); // safe
-      },
-    },
-    toObject: {
-      virtuals: true,
-      versionKey: false,
-      transform: function (_doc, ret) {
-        ret.id = ret._id.toString();
-      },
-    },
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
   }
 );
 
+// ✅ virtual id
+companySchema.virtual("id").get(function () {
+  return this._id.toString();
+});
+
+
 // indexes
 companySchema.index({ name: "text" });
+companySchema.index({ isActive: 1 });
+
+
 
 export const Company = model<ICompany>("Company", companySchema);

@@ -1,7 +1,7 @@
-import { Document, Types } from "mongoose";
+import { Types } from "mongoose";
 
-export interface ICompany extends Document {
-  id: string;
+export interface ICompany {
+  _id: Types.ObjectId;
 
   name: string;
   email: string;
@@ -14,8 +14,8 @@ export interface ICompany extends Document {
 
   isActive: boolean;
 
-  createdBy: Types.ObjectId;     // who created company
-  updatedBy?: Types.ObjectId | null; // last updated by (user/admin)
+  createdBy: Types.ObjectId;
+  updatedBy?: Types.ObjectId | null;
 
   reportBranding?: {
     companyNameOnReport?: string;

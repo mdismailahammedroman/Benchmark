@@ -5,6 +5,7 @@
     "@types/compression": "^1.8.1",
     "@types/dotenv": "^8.2.3",
     "@types/handlebars": "^4.1.0",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/passport": "^1.0.17",
     "@types/passport-local": "^1.0.38",
     "@types/sendgrid": "^4.3.0",

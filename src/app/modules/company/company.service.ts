@@ -15,7 +15,10 @@ const createCompany = async (payload: Partial<ICompany>, userId: string) => {
 
   const exists = await Company.findOne({ email });
   if (exists) {
-    throw new AppError(StatusCodes.CONFLICT, "Company with this email already exists");
+    throw new AppError(
+      StatusCodes.CONFLICT,
+      "Company with this email already exists",
+    );
   }
 
   const company = await Company.create({
@@ -77,7 +80,11 @@ const selectActiveCompany = async (userId: string, companyId: string) => {
 };
 
 // ── Update ────────────────────────────────────────────────────────────────
-const updateCompany = async (id: string, payload: Partial<ICompany>, userId: string) => {
+const updateCompany = async (
+  id: string,
+  payload: Partial<ICompany>,
+  userId: string,
+) => {
   if (!mongoose.isValidObjectId(id)) {
     throw new AppError(StatusCodes.BAD_REQUEST, "Invalid company ID");
   }
@@ -85,7 +92,8 @@ const updateCompany = async (id: string, payload: Partial<ICompany>, userId: str
   const company = await Company.findByIdAndUpdate(
     id,
     { ...payload, updatedBy: userId },
-    { new: true, runValidators: true },
+    {      returnDocument: "after",
+      runValidators: true,},
   );
 
   if (!company) {
