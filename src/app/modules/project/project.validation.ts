@@ -14,12 +14,12 @@ export const projectCreateValidation = z.object({
 
   thresholds: z
     .object({
-      eastingWarning:  z.number().positive().default(0.005),
-      northingWarning: z.number().positive().default(0.005),
-      levelWarning:    z.number().positive().default(0.005),
-      eastingAlert:    z.number().positive().default(0.01),
-      northingAlert:   z.number().positive().default(0.01),
-      levelAlert:      z.number().positive().default(0.01),
+      eastingWarning:  z.number().positive().default(0),
+      northingWarning: z.number().positive().default(0),
+      levelWarning:    z.number().positive().default(0),
+      eastingAlert:    z.number().positive().default(0),
+      northingAlert:   z.number().positive().default(0),
+      levelAlert:      z.number().positive().default(0),
     })
     .optional(),
 });

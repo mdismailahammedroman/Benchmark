@@ -9,7 +9,7 @@ export const router = express.Router();
 
 router.post(
   "/live-project",
-  checkAuth(userRole.USER),
+  checkAuth(userRole.ADMIN),
   zodValidateRequest(projectCreateValidation),
   projectControllers.createProject,
 );

@@ -1,24 +1,38 @@
 import winston from "winston";
+import fs from "fs";
+
+const logDir = "logs";
+
+// create logs folder if not exists
+if (!fs.existsSync(logDir)) {
+  fs.mkdirSync(logDir);
+}
+
+const isDev = process.env.NODE_ENV !== "production";
 
 export const logger = winston.createLogger({
-  level: "info",
+  level: isDev ? "debug" : "info",
+
   format: winston.format.combine(
     winston.format.timestamp(),
+    winston.format.errors({ stack: true }),
     winston.format.json()
   ),
+
   transports: [
     new winston.transports.File({
-      filename: "logs/error.log",
+      filename: `${logDir}/error.log`,
       level: "error",
     }),
+
     new winston.transports.File({
-      filename: "logs/combined.log",
+      filename: `${logDir}/combined.log`,
     }),
   ],
 });
 
-// Console logging for development
-if (process.env.NODE_ENV !== "production") {
+// console log only in development
+if (isDev) {
   logger.add(
     new winston.transports.Console({
       format: winston.format.combine(

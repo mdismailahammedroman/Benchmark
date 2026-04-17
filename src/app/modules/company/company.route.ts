@@ -48,11 +48,18 @@ router.patch(
   companyController.updateCompany,
 );
 
+// ──  (deactivate active) company ────────────────────────────────────────────
+router.patch(
+  "/:id",
+  checkAuth(userRole.ADMIN),
+  companyController.toggleCompanyStatus,
+);
+
 // ── Delete (deactivate) company ────────────────────────────────────────────
 router.delete(
   "/:id",
   checkAuth(userRole.ADMIN),
-  companyController.deleteCompany,
+  companyController.deleteCompanyPermanently,
 );
 
 export const companyRoutes = router;

@@ -67,7 +67,7 @@ const selectActiveCompany = async (userId: string, companyId: string) => {
   const user = await User.findByIdAndUpdate(
     userId,
     { activeCompany: new mongoose.Types.ObjectId(companyId) }, // ✅ proper ObjectId
-    { new: true },
+    { returnDocument:"after", runValidators:true },
   )
     .select("-password")
     .populate("activeCompany", "name email logo");
@@ -103,24 +103,40 @@ const updateCompany = async (
   return company;
 };
 
-// ── Delete ────────────────────────────────────────────────────────────────
-const deleteCompany = async (id: string) => {
+// ── toggleCompanyStatus ────────────────────────────────────────────────────────────────
+const toggleCompanyStatus = async (id: string, userId: string) => {
   if (!mongoose.isValidObjectId(id)) {
     throw new AppError(StatusCodes.BAD_REQUEST, "Invalid company ID");
   }
 
-  const company = await Company.findByIdAndUpdate(
-    id,
-    { isActive: false },
-    { new: true },
-  );
+  const company = await Company.findById(id);
 
   if (!company) {
     throw new AppError(StatusCodes.NOT_FOUND, "Company not found");
   }
 
-  return null;
+  company.isActive = !company.isActive;
+  company.updatedBy = new mongoose.Types.ObjectId(userId);
+
+  await company.save();
+
+  return company;
 };
+// ── Delete ────────────────────────────────────────────────────────────────
+const deleteCompanyPermanently = async (id: string) => {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Invalid company ID");
+  }
+
+  const company = await Company.findByIdAndDelete(id);
+
+  if (!company) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Company not found");
+  }
+
+  return company;
+};
+
 
 export const companyServices = {
   createCompany,
@@ -128,5 +144,6 @@ export const companyServices = {
   getSingleCompany,
   selectActiveCompany,
   updateCompany,
-  deleteCompany,
+  toggleCompanyStatus,
+  deleteCompanyPermanently
 };

@@ -69,8 +69,6 @@ const companySchema = new Schema<ICompany>(
   },
   {
     timestamps: true,
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
   }
 );
 
