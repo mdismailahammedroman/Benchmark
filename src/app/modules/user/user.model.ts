@@ -1,10 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import mongoose, { Schema } from "mongoose";
-import {
-  userRole,
-  UserStatus,
-  type IAuthProvider,
-  type IUser,
-} from "./user.interface";
+import { userRole, UserStatus, type IAuthProvider, type IUser } from "./user.interface";
 
 const authProviderSchema = new Schema<IAuthProvider>(
   {
@@ -16,8 +12,7 @@ const authProviderSchema = new Schema<IAuthProvider>(
 
 const userSchema = new Schema<IUser>(
   {
-    fullName: { type: String, required: true },
-
+    fullName: { type: String, required: true, trim: true },
     email: {
       type: String,
       required: true,
@@ -26,44 +21,42 @@ const userSchema = new Schema<IUser>(
       trim: true,
       index: true,
     },
-
     password: {
       type: String,
       required: true,
-      select:false
+      select: false,
     },
-
-    company: {
+    activeCompany: {
       type: Schema.Types.ObjectId,
       ref: "Company",
-      required: true,
+      default: null,
     },
-
     role: {
       type: String,
       enum: Object.values(userRole),
       default: userRole.USER,
       index: true,
     },
-
-    isVerified: { type: Boolean, default: false },
-    isDeleted: { type: Boolean, default: false, index: true },
-
+    isVerified:  { type: Boolean, default: false },
+    isDeleted:   { type: Boolean, default: false, index: true },
     status: {
       type: String,
       enum: Object.values(UserStatus),
       default: UserStatus.PENDING,
     },
-
-    authProvider: authProviderSchema,
-
+    authProvider:   authProviderSchema,
     profilePicture: String,
-    lastLogin: Date,
-    address: String,
-    phoneNumber: String,
-    updatedBy: String,
+    lastLogin:      Date,
+    address:        String,
+    phoneNumber:    String,
+    updatedBy:      String,
   },
   { timestamps: true },
 );
+
+// Exclude soft-deleted users from all queries
+userSchema.pre(/^find/, function (this: mongoose.Query<any, any>) {
+  this.where({ isDeleted: false });
+});
 
 export const User = mongoose.model<IUser>("User", userSchema);

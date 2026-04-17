@@ -19,30 +19,27 @@ export interface IAuthProvider {
 
 export interface IUser {
   _id: mongoose.Types.ObjectId;
-
   fullName: string;
   email: string;
   password: string;
-
-  company: mongoose.Types.ObjectId;
-
+  activeCompany?: mongoose.Types.ObjectId;
   role: userRole;
   isVerified: boolean;
   isDeleted: boolean;
   status: UserStatus;
-
   authProvider?: IAuthProvider;
   profilePicture?: string;
   lastLogin?: Date;
   address?: string;
   phoneNumber?: string;
   updatedBy?: string;
-
   createdAt: Date;
   updatedAt: Date;
 }
 
 export interface IUpdateUser {
-  fullName: string;
-  phoneNumber: string;
+  fullName?: string;
+  phoneNumber?: string;
+  address?: string;
+  profilePicture?: string;
 }

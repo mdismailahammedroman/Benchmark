@@ -1,129 +1,52 @@
-import mongoose, { Schema } from "mongoose";
-import { ProjectStatus, type IProject } from "./project.interface";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import mongoose, { model, Schema, } from "mongoose";
+import { ProjectStatus, type IProject, type IThresholds } from "./project.interface";
 
-// 🔹 Reusable Schemas
-
-const readingSchema = new Schema(
+const thresholdSchema = new Schema<IThresholds>(
   {
-    E: { type: Number, required: true },
-    N: { type: Number, required: true },
-    Z: { type: Number, required: true },
+    eastingWarning:  { type: Number, default: 0.005 },
+    northingWarning: { type: Number, default: 0.005 },
+    levelWarning:    { type: Number, default: 0.005 },
+    eastingAlert:    { type: Number, default: 0.01 },
+    northingAlert:   { type: Number, default: 0.01 },
+    levelAlert:      { type: Number, default: 0.01 },
   },
-  { _id: false }
+  { _id: false },
 );
-
-const movementSchema = new Schema(
-  {
-    E: { type: Number, required: true },
-    N: { type: Number, required: true },
-    Z: { type: Number, required: true },
-  },
-  { _id: false }
-);
-
-const targetSchema = new Schema(
-  {
-    targetName: { type: String, required: true },
-
-    readings: {
-      type: readingSchema,
-      required: true,
-    },
-
-    movementFromBase: {
-      type: movementSchema,
-      required: true,
-    },
-
-    movementFromPrevious: {
-      type: movementSchema,
-      required: true,
-    },
-  },
-  { _id: false }
-);
-
-const sectionSchema = new Schema(
-  {
-    sectionName: { type: String, required: true },
-
-    targets: {
-      type: [targetSchema],
-      default: [],
-    },
-  },
-  { _id: false }
-);
-
-const warningAlertSchema = new Schema(
-  {
-    easting: { type: Number, required: true },
-    northing: { type: Number, required: true },
-    level: { type: Number, required: true },
-  },
-  { _id: false }
-);
-
-const baselineSchema = new Schema(
-  {
-    pointId: { type: String, required: true },
-    E: { type: Number, required: true },
-    N: { type: Number, required: true },
-    Z: { type: Number, required: true },
-  },
-  { _id: false }
-);
-
-// 🔹 Main Project Schema
 
 const projectSchema = new Schema<IProject>(
   {
-    clientId: {
-      type: Schema.Types.ObjectId,
-      ref: "Company",
-      required: true,
+    name:            { type: String, required: true, trim: true, maxlength: 200 },
+    reference:       { type: String, trim: true },
+    frequency:       { type: String },
+    instrumentation: { type: String },
+    thresholds:      { type: thresholdSchema, default: () => ({}) },
+    additionalInfo:  { type: String },
+    owner:           { type: Schema.Types.ObjectId, ref: "User",    required: true },
+    company:         { type: Schema.Types.ObjectId, ref: "Company", required: true },
+    status: {
+      type:    String,
+      enum:    Object.values(ProjectStatus),
+      default: ProjectStatus.LIVE,
     },
-
-    projectName: { type: String, required: true },
-    reference: { type: String, required: true },
-
-    frequency: { type: String, required: true },
-    instrumentation: { type: String, required: true },
-
-    warning: {
-      type: warningAlertSchema,
-      required: true,
-    },
-
-    alert: {
-      type: warningAlertSchema,
-      required: true,
-    },
-
-    sections: {
-      type: [sectionSchema],
-      default: [],
-    },
-
-    projectStatus: {
-      type: String,
-      enum: Object.values(ProjectStatus),
-      default: ProjectStatus.PENDING,
-    },
-
-    baselineData: {
-      type: [baselineSchema],
-      default: [],
-    },
+    archivedAt:      { type: Date, default: null },
+    archivedBy:      { type: Schema.Types.ObjectId, ref: "User", default: null },
+    hasBaseReadings: { type: Boolean, default: false },
+    lastSurveyDate:  { type: Date, default: null },
+    surveyCount:     { type: Number, default: 0 },
+    isDeleted:       { type: Boolean, default: false },
+    deletedAt:       { type: Date, default: null },
   },
   {
     timestamps: true,
-  }
+    toJSON:  { virtuals: true },
+    toObject: { virtuals: true },
+  },
 );
 
-// 🔹 Optional Index (Performance)
-projectSchema.index({ clientId: 1 });
-projectSchema.index({ projectStatus: 1 });
+// ✅ Catches find, findOne, findById — all at once
+projectSchema.pre(/^find/, function (this: mongoose.Query<any, any>) {
+  this.where({ isDeleted: false });
+});
 
-// 🔹 Export Model
-export const Project = mongoose.model<IProject>("Project", projectSchema);
+export const Project = model<IProject>("Project", projectSchema);

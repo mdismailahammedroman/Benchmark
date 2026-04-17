@@ -1,41 +1,46 @@
-import { Project } from "./project.model";
-import { User } from "../user/user.model";
-import { AppError } from "../../helpers/AppError";
 import { StatusCodes } from "http-status-codes";
-import { UserStatus } from "../user/user.interface";
-import { ProjectStatus, type IProject } from "./project.interface";
+import { AppError } from "../../helpers/AppError";
+import { User } from "../user/user.model";
+import { Project } from "./project.model";
+import type { IProject } from "./project.interface";
 
-const liveProject = async (userId: string, payload: Partial<IProject>) => {
-  const user = await User.findById(userId);
+const createProjectIntoDB = async (userId: string, payload: Partial<IProject>) => {
+  // ✅ Fetch company from user's activeCompany — never trust client to send it
+  const user = await User.findById(userId).populate("activeCompany");
 
   if (!user) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "User not found");
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
   }
 
-  if (!user.isVerified) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "User not verified");
+  if (!user.activeCompany) {
+    throw new AppError(
+      StatusCodes.BAD_REQUEST,
+      "Please select a company before creating a project. " +
+      "Use POST /api/v1/companies/select or POST /api/v1/companies to create one.",
+    );
   }
 
-  if (user.status !== UserStatus.ACTIVE) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "User not active");
+  // Check for duplicate project name within the same company
+  const duplicate = await Project.findOne({
+    name:      payload.name,
+    company:   user.activeCompany,
+    isDeleted: false,
+  });
+
+  if (duplicate) {
+    throw new AppError(StatusCodes.CONFLICT, "A project with this name already exists in your company");
   }
 
   const project = await Project.create({
-    clientId: user.company, // IMPORTANT
-    projectName: payload.projectName,
-    reference: payload.reference,
-    frequency: payload.frequency,
-    instrumentation: payload.instrumentation,
-    warning: payload.warning,
-    alert: payload.alert,
-    sections: payload.sections || [],
-    baselineData: payload.baselineData || [],
-    projectStatus: ProjectStatus.PENDING,
+    ...payload,
+    owner:   userId,
+    company: user.activeCompany,
+    status:  "live",
   });
-  await project.populate("clientId");
+
   return project;
 };
 
 export const projectServices = {
-  liveProject,
+  createProjectIntoDB,
 };

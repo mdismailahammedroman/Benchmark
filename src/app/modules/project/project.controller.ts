@@ -1,24 +1,33 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import type { Response, Request } from 'express';
-
+import type { Request, Response } from "express";
+import { catchAsync } from "../../utils/catchAsync";  // ✅ wrapped in catchAsync
 import { StatusCodes } from "http-status-codes";
 import { projectServices } from "./project.service";
-import { sendResponse } from '../../utils/sendResponse';
+import { sendResponse } from "../../utils/sendResponse";
 
-const liveProject = async (req: Request, res: Response) => {
-  const user = req.user as any;
-  const userId=user.userId
+const createProject = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as { userId: string }).userId;
 
-  const result = await projectServices.liveProject(userId, req.body);
+  const result = await projectServices.createProjectIntoDB(userId, req.body);
 
-  sendResponse(res,{
+  sendResponse(res, {
     success: true,
-    statusCode:StatusCodes.CREATED,
+    statusCode: StatusCodes.CREATED,
     message: "Project created successfully",
     data: result,
   });
-};
+});
 
 export const projectControllers = {
-  liveProject,
+  createProject,
 };
+
+  // listProjects,
+  // getProject,
+  // updateProject,
+  // updateAdditionalInfo,
+  // deleteProject,
+  // archiveProject,
+  // reinstateProject,
+  // uploadDrawings,
+  // deleteDrawing,
+  // getProjectSummary,
