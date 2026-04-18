@@ -61,7 +61,7 @@ const updateUser = catchAsync(
 );
 const getAllUsersController = catchAsync(
   async (req: Request, res: Response, ) => {
-    const user = req.user as any; // JWT থেকে আসা
+    const user = req.user as any; // come to JWT 
     const adminId = user.userId;
 
     const { users, meta } = await UserService.getAllUsers(adminId, req.query);
@@ -115,7 +115,7 @@ const updateUserRoleController = catchAsync(
   async (req: Request, res: Response) => {
     const adminId = (req.user as any).userId;
     const userId = req.params.id as string;
-    const { role } = req.body; // নতুন role
+    const { role } = req.body; // new role
 
  const result = await UserService.updateUserRoleByAdmin(
     adminId,
@@ -142,7 +142,7 @@ const updateUserRoleController = catchAsync(
 
 
 const deleteUserController = catchAsync(async (req, res) => {
-  const requesterId = (req.user as any).userId; // JWT থেকে আসা
+  const requesterId = (req.user as any).userId; // JWT 
   const userId = req.params.id as string; // route parameter
 
   const result = await UserService.deleteUser(requesterId, userId);

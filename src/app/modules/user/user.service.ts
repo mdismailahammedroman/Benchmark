@@ -111,7 +111,7 @@ const getAllUsers = async (
     throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
   }
   if (admin.role !== userRole.ADMIN) {
-    throw new AppError(StatusCodes.FORBIDDEN, "Not authorised");
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
   }
 
   const queryBuilder = new QueryBuilder(User.find(), queryParams)
@@ -142,7 +142,7 @@ const getAllUsers = async (
 const getUserByAdmin = async (adminId: string, userId: string) => {
   const admin = await User.findById(adminId);
   if (!admin || admin.role !== userRole.ADMIN) {
-    throw new AppError(StatusCodes.FORBIDDEN, "Not authorised");
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
   }
 
   const user = await User.findById(userId)
@@ -165,7 +165,7 @@ const updateUserByAdmin = async (
 ) => {
   const admin = await User.findById(adminId);
   if (!admin || admin.role !== userRole.ADMIN) {
-    throw new AppError(StatusCodes.FORBIDDEN, "Not authorised");
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
   }
 
   const allowedFields: (keyof IUpdateUser)[] = [
@@ -189,7 +189,6 @@ const updateUserByAdmin = async (
   return updatedUser;
 };
 
-
 // ── Admin: Update Role ────────────────────────────────────────────────────
 const updateUserRoleByAdmin = async (
   adminId: string,
@@ -198,7 +197,7 @@ const updateUserRoleByAdmin = async (
 ) => {
   const admin = await User.findById(adminId);
   if (!admin || admin.role !== userRole.ADMIN) {
-    throw new AppError(StatusCodes.FORBIDDEN, "Not authorised");
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
   }
 
   if (!Object.values(userRole).includes(newRole)) {
@@ -242,7 +241,7 @@ const deleteUser = async (requesterId: string, userId: string) => {
 
   // Only admin or the user themselves
   if (requester.role !== userRole.ADMIN && requesterId !== userId) {
-    throw new AppError(StatusCodes.FORBIDDEN, "Not authorised");
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
   }
 
   const user = await User.findById(userId);

@@ -1,8 +1,11 @@
+import { QueryBuilder } from './../../utils/queryBuilder';
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helpers/AppError";
 import { User } from "../user/user.model";
 import { Project } from "./project.model";
 import type { IProject } from "./project.interface";
+import { UserStatus } from "../user/user.interface";
+import { buildPaginationMeta, getPagination } from '../../utils/pagination';
 
 // ── createProject ─────────────────────────────
 const createProjectIntoDB = async (
@@ -61,9 +64,48 @@ const myProject = async (userId: string) => {
 };
 // ── listProjects ─────────────────────────────
 
-const listProjects=async()=>{
+const listProjects = async (
+  userId: string,
+  queryParams: Record<string, unknown>,
+) => {
+  const user = await User.findById(userId);
 
-}
+  if (!user) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  if (user.status !== UserStatus.ACTIVE) {
+    throw new AppError(StatusCodes.UNAUTHORIZED, "User not active");
+  }
+
+  const { page, limit} = getPagination({
+    page: queryParams.page as string,
+    limit: queryParams.limit as string,
+  });
+
+  const baseQuery = Project.find({ isDeleted: false });
+
+  const queryBuilder = new QueryBuilder(baseQuery, queryParams)
+    .search(["name", "reference"])
+    .filter()
+    .sort()
+    .fields()
+    .paginate();
+
+  const projects = await queryBuilder.build();
+
+  const totalCount = await Project.countDocuments({
+    isDeleted: false,
+  });
+
+  const meta = buildPaginationMeta(totalCount, page, limit);
+
+  return {
+    data: projects,
+    meta,
+  };
+};
+
 export const projectServices = {
   createProjectIntoDB,
   myProject,

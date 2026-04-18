@@ -23,7 +23,7 @@ router.get(
 );
 // ── listProjects ─────────────────────
 router.get(
-  "/my-project",
+  "/",
   checkAuth(userRole.USER, userRole.ADMIN),
   projectControllers.listProjects,
 );

@@ -1,9 +1,8 @@
 import type { Request, Response } from "express";
-import { catchAsync } from "../../utils/catchAsync";  // ✅ wrapped in catchAsync
+import { catchAsync } from "../../utils/catchAsync"; // ✅ wrapped in catchAsync
 import { StatusCodes } from "http-status-codes";
 import { projectServices } from "./project.service";
 import { sendResponse } from "../../utils/sendResponse";
-
 
 // ── createProject ─────────────────────────────
 const createProject = catchAsync(async (req: Request, res: Response) => {
@@ -34,7 +33,17 @@ const myProject = catchAsync(async (req: Request, res: Response) => {
 });
 // ── listProjects ─────────────────────────────
 
+const listProjects = catchAsync(async (req: Request, res: Response) => {
 
+  const userId= (req.user as {userId:string}).userId
+  const result = await projectServices.listProjects(userId, req.query);
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Projects retrieved successfully",
+    data: result,
+  });
+});    
 export const projectControllers = {
   createProject,
   myProject,
@@ -49,5 +58,4 @@ export const projectControllers = {
   // deleteDrawing,
 };
 
-
-  // getProjectSummary,
+// getProjectSummary,

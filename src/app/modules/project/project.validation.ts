@@ -14,7 +14,7 @@ export const projectCreateValidation = z.object({
 
   thresholds: z
     .object({
-      eastingWarning: z.number().default(0), //if you don't wants to use nagative use this nonnegative()
+      eastingWarning: z.number().default(0), //if you don't wants to use negative use this nonnegative()
       northingWarning: z.number().default(0),
       levelWarning: z.number().default(0),
       eastingAlert: z.number().default(0),
