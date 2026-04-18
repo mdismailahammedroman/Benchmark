@@ -132,6 +132,19 @@ const updateProject = async (projectId: string, projectData:Partial<IProject>) =
     return result
   };
 
+
+  // ── Update Additional Info ────────────────────
+const updateAdditionalInfo = async (
+  projectId: string,
+  additionalInfo: string,
+) => {
+  return Project.findByIdAndUpdate(
+    projectId,
+    { additionalInfo },
+    { new: true },
+  );
+};
+
 // ── Delete Project  ─────────────────────
   const deleteProject = async (projectId: string, ) => {
   const project = await Project.findById(projectId);
@@ -154,6 +167,7 @@ export const projectServices = {
   listProjects,
   getProject,
   updateProject,
+  updateAdditionalInfo,
   deleteProject,
 
   // archiveProject,

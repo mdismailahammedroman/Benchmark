@@ -71,6 +71,20 @@ const updateProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── Additional Info ───────────────────
+const updateAdditionalInfo = catchAsync(async (req: Request, res: Response) => {
+  const result = await projectServices.updateAdditionalInfo(
+    req.params.id as string,
+    req.body.additionalInfo,
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Additional info updated",
+    data: result,
+  });
+});
 // ── Delete Project (soft) ─────────────────────
 const deleteProject = catchAsync(async (req: Request, res: Response) => {
   const result = await projectServices.deleteProject(req.params.id as string);
@@ -89,7 +103,7 @@ export const projectControllers = {
   listProjects,
   getProject,
   updateProject,
-
+  updateAdditionalInfo,
   deleteProject,
 
   // archiveProject,
@@ -98,4 +112,4 @@ export const projectControllers = {
   // deleteDrawing,
 };
 
-// getProjectSummary, after Finished project then implement this 
+// getProjectSummary, after Finished project then implement this

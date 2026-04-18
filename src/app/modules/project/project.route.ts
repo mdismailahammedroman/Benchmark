@@ -38,6 +38,15 @@ router.patch(
   checkAuth(userRole.USER, userRole.ADMIN),
   projectControllers.updateProject,
 );
+
+// ── Update Project ────────────────────────────
+
+router.patch(
+  "/:id/additional-info",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  projectControllers.updateAdditionalInfo,
+);
+
 // ── Delete Project  ─────────────────────
 
 router.delete(
