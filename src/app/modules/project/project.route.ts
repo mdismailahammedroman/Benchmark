@@ -7,6 +7,7 @@ import { projectControllers } from "./project.controller";
 
 export const router = express.Router();
 
+// ── Project CRUD ─────────────────────
 router.post(
   "/live-project",
   checkAuth(userRole.ADMIN),
@@ -14,4 +15,17 @@ router.post(
   projectControllers.createProject,
 );
 
-export const projectRouter=router;
+// ── Project CRUD ─────────────────────
+router.get(
+  "/my-project",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  projectControllers.myProject,
+);
+// ── listProjects ─────────────────────
+router.get(
+  "/my-project",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  projectControllers.listProjects,
+);
+
+export const projectRouter = router;

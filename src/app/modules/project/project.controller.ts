@@ -4,6 +4,8 @@ import { StatusCodes } from "http-status-codes";
 import { projectServices } from "./project.service";
 import { sendResponse } from "../../utils/sendResponse";
 
+
+// ── createProject ─────────────────────────────
 const createProject = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
 
@@ -17,11 +19,26 @@ const createProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── myProject ─────────────────────────────
+const myProject = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as { userId: string }).userId;
+
+  const result = await projectServices.myProject(userId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Projects fetched",
+    data: result,
+  });
+});
+// ── listProjects ─────────────────────────────
+
+
 export const projectControllers = {
   createProject,
-};
-
-  // listProjects,
+  myProject,
+  listProjects,
   // getProject,
   // updateProject,
   // updateAdditionalInfo,
@@ -30,4 +47,7 @@ export const projectControllers = {
   // reinstateProject,
   // uploadDrawings,
   // deleteDrawing,
+};
+
+
   // getProjectSummary,
