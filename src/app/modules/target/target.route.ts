@@ -9,7 +9,7 @@ export const router=express.Router()
 
 router.post("/create-target",checkAuth(userRole.USER, userRole.ADMIN), targetController.createTarget)
 // ── list section 
-// router.get("/list/:projectId",checkAuth(userRole.USER, userRole.ADMIN),targetController.targetList)
+router.get("/list",checkAuth(userRole.USER, userRole.ADMIN),targetController.targetList)
 // // ── singel section 
 // router.get(
 //   "/:id",

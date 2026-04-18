@@ -40,7 +40,8 @@ const listProjects = catchAsync(async (req: Request, res: Response) => {
     success: true,
     statusCode: StatusCodes.OK,
     message: "Projects retrieved successfully",
-    data: result,
+    meta: result.meta,
+    data: result.data,
   });
 });
 

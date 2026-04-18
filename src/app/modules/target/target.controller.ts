@@ -15,19 +15,21 @@ const createTarget = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-
 const targetList = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
-  const result = await targetServices.createTarget(userId, req.body);
+
+  const result = await targetServices.targetList(userId, req.query);
+
   sendResponse(res, {
     success: true,
-    statusCode: StatusCodes.CREATED,
-    message: "Target Created successfully",
-    data: result,
+    statusCode: StatusCodes.OK,
+    message: "Target list fetched successfully",
+    data: result.data,
+    meta: result.meta,
   });
 });
 
 export const targetController = {
   createTarget,
-  targetList
+  targetList,
 };
