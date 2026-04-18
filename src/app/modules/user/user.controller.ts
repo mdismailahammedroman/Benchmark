@@ -140,6 +140,7 @@ const updateUserRoleController = catchAsync(
   });
 });
 
+
 const deleteUserController = catchAsync(async (req, res) => {
   const requesterId = (req.user as any).userId; // JWT থেকে আসা
   const userId = req.params.id as string; // route parameter

@@ -6,13 +6,13 @@ import type { IProject } from "./project.interface";
 
 const createProjectIntoDB = async (userId: string, payload: Partial<IProject>) => {
   // ✅ Fetch company from user's activeCompany — never trust client to send it
-  const user = await User.findById(userId).populate("activeCompany");
+  const user = await User.findById(userId).populate("currentCompany");
 
   if (!user) {
     throw new AppError(StatusCodes.NOT_FOUND, "User not found");
   }
 
-  if (!user.activeCompany) {
+  if (!user.currentCompany) {
     throw new AppError(
       StatusCodes.BAD_REQUEST,
       "Please select a company before creating a project. " +
@@ -23,7 +23,7 @@ const createProjectIntoDB = async (userId: string, payload: Partial<IProject>) =
   // Check for duplicate project name within the same company
   const duplicate = await Project.findOne({
     name:      payload.name,
-    company:   user.activeCompany,
+    company:   user.currentCompany,
     isDeleted: false,
   });
 
@@ -34,7 +34,7 @@ const createProjectIntoDB = async (userId: string, payload: Partial<IProject>) =
   const project = await Project.create({
     ...payload,
     owner:   userId,
-    company: user.activeCompany,
+    company: user.currentCompany,
     status:  "live",
   });
 

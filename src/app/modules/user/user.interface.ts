@@ -22,7 +22,8 @@ export interface IUser {
   fullName: string;
   email: string;
   password: string;
-  activeCompany?: mongoose.Types.ObjectId;
+  activeCompanies: mongoose.Types.ObjectId[];
+  currentCompany: mongoose.Types.ObjectId | null;
   role: userRole;
   isVerified: boolean;
   isDeleted: boolean;

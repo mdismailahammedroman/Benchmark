@@ -4,12 +4,12 @@ import { ProjectStatus, type IProject, type IThresholds } from "./project.interf
 
 const thresholdSchema = new Schema<IThresholds>(
   {
-    eastingWarning:  { type: Number, default: 0 },
-    northingWarning: { type: Number, default: 0 },
-    levelWarning:    { type: Number, default: 0 },
-    eastingAlert:    { type: Number, default: 0 },
-    northingAlert:   { type: Number, default: 0 },
-    levelAlert:      { type: Number, default: 0 },
+    eastingWarning:  { type: Number, required: true, default: 0 },
+    northingWarning: { type: Number,  required: true,default: 0 },
+    levelWarning:    { type: Number, required: true, default: 0 },
+    eastingAlert:    { type: Number,  required: true,default: 0 },
+    northingAlert:   { type: Number,  required: true,default: 0 },
+    levelAlert:      { type: Number,  required: true,default: 0 },
   },
   { _id: false },
 );
@@ -17,7 +17,7 @@ const thresholdSchema = new Schema<IThresholds>(
 const projectSchema = new Schema<IProject>(
   {
     name:            { type: String, required: true, trim: true, maxlength: 200 },
-    reference:       { type: String, trim: true },
+    reference:       { type: String, trim: true, },
     frequency:       { type: String },
     instrumentation: { type: String },
     thresholds:      { type: thresholdSchema, default: () => ({}) },

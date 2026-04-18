@@ -18,6 +18,22 @@ const createCompany = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── selectCompany ────────────────────────────────────────────────────
+const selectCompany = catchAsync(async (req, res) => {
+  const userId = (req.user as { userId: string }).userId;
+  const companyId = req.params.id as string;
+
+  const result = await companyServices.selectCompany(userId, companyId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 200,
+    message: "Company switched successfully",
+    data: result,
+  });
+});
+
+
 const getAllCompanies = catchAsync(async (_req: Request, res: Response) => {
   const result = await companyServices.getAllCompanies();
 
@@ -42,20 +58,7 @@ const getSingleCompany = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// ✅ Select which company the user is currently working under
-const selectCompany = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as { userId: string }).userId;
-  const companyId = req.body.companyId as string;
 
-  const result = await companyServices.selectActiveCompany(userId, companyId);
-
-  sendResponse(res, {
-    success: true,
-    statusCode: StatusCodes.OK,
-    message: "Active company set successfully",
-    data: result,
-  });
-});
 
 const updateCompany = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
@@ -86,6 +89,18 @@ const toggleCompanyStatus = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 }); 
+const removeCompanyFromUser = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as { userId: string }).userId;
+
+  const result = await companyServices.removeCompanyFromUser(req.params.id as string, userId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: `Company remove from this user successfully`,
+    data: result,
+  });
+}); 
 
 const deleteCompanyPermanently = catchAsync(
   async (req: Request, res: Response) => {
@@ -106,6 +121,7 @@ export const companyController = {
   getAllCompanies,
   getSingleCompany,
   selectCompany,
+removeCompanyFromUser,
   updateCompany,
   toggleCompanyStatus,
   deleteCompanyPermanently,

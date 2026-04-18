@@ -7,19 +7,19 @@ export const projectCreateValidation = z.object({
     .min(1, "Project name is required")
     .max(200, "Project name too long"),
 
-  reference:       z.string().optional(),
-  frequency:       z.string().optional(),
+  reference: z.string().optional(),
+  frequency: z.string().optional(),
   instrumentation: z.string().optional(),
-  additionalInfo:  z.string().optional(),
+  additionalInfo: z.string().optional(),
 
   thresholds: z
     .object({
-      eastingWarning:  z.number().positive().default(0),
-      northingWarning: z.number().positive().default(0),
-      levelWarning:    z.number().positive().default(0),
-      eastingAlert:    z.number().positive().default(0),
-      northingAlert:   z.number().positive().default(0),
-      levelAlert:      z.number().positive().default(0),
+      eastingWarning: z.number().default(0), //if you don't wants to use nagative use this nonnegative()
+      northingWarning: z.number().default(0),
+      levelWarning: z.number().default(0),
+      eastingAlert: z.number().default(0),
+      northingAlert: z.number().default(0),
+      levelAlert: z.number().default(0),
     })
     .optional(),
 });

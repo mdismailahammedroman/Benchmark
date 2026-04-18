@@ -4,7 +4,6 @@ import { checkAuth } from "../../middleware/checkAuth.middleware";
 import { userRole } from "../user/user.interface";
 import { createCompanyValidation, updateCompanySchema } from "./company.validation";
 import { zodValidateRequest } from "../../middleware/validateRequest";
-import { z } from "zod";
 
 const router = Router();
 
@@ -16,15 +15,7 @@ router.post(
   companyController.createCompany,
 );
 
-// ── Select an existing company as active ──────────────────────────────────
-router.post(
-  "/select",
-  checkAuth(...Object.values(userRole)),
-  zodValidateRequest(z.object({
-    companyId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid company ID"),
-  })),
-  companyController.selectCompany,
-);
+
 
 // ── List all companies (to show in dropdown) ──────────────────────────────
 router.get(
@@ -47,12 +38,24 @@ router.patch(
   zodValidateRequest(updateCompanySchema),
   companyController.updateCompany,
 );
+// ── switch-company ────────────────────────────────────────────────────────────
+router.patch(
+  "/select-company/:id",
+  checkAuth(...Object.values(userRole)),
+  companyController.selectCompany,
+);
 
 // ──  (deactivate active) company ────────────────────────────────────────────
 router.patch(
   "/:id",
   checkAuth(userRole.ADMIN),
   companyController.toggleCompanyStatus,
+);
+// ──  removeCompanyFromUser  ────────────────────────────────────────────
+router.patch(
+  "/:id",
+  checkAuth(userRole.ADMIN),
+  companyController.removeCompanyFromUser,
 );
 
 // ── Delete (deactivate) company ────────────────────────────────────────────

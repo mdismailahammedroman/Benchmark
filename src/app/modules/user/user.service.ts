@@ -49,7 +49,8 @@ const registerUser = async (payload: Partial<IUser>) => {
 const getMyProfile = async (userId: string) => {
   const user = await User.findById(userId)
     .select("-password")
-    .populate("activeCompany", "name email logo");
+    .populate("activeCompanies", "name email logo")
+    .populate("currentCompany", "name email logo");
 
   if (!user) {
     throw new AppError(StatusCodes.NOT_FOUND, "User not found");
@@ -146,7 +147,8 @@ const getUserByAdmin = async (adminId: string, userId: string) => {
 
   const user = await User.findById(userId)
     .select("-password")
-    .populate("activeCompany", "name email");
+    .populate("activeCompanies", "name email")
+    .populate("currentCompany", "name email");
 
   if (!user) {
     throw new AppError(StatusCodes.NOT_FOUND, "User not found");
@@ -186,6 +188,7 @@ const updateUserByAdmin = async (
 
   return updatedUser;
 };
+
 
 // ── Admin: Update Role ────────────────────────────────────────────────────
 const updateUserRoleByAdmin = async (
@@ -251,6 +254,8 @@ const deleteUser = async (requesterId: string, userId: string) => {
   await User.findByIdAndUpdate(userId, {
     isDeleted: true,
     status: UserStatus.BLOCKED,
+    activeCompanies: [],
+    currentCompany: null,
   });
 
   return { message: "User deleted successfully" };

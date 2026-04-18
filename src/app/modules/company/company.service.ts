@@ -5,7 +5,7 @@ import { User } from "../user/user.model";
 import { AppError } from "../../helpers/AppError";
 import type { ICompany } from "./company.interface";
 
-// ── Create ────────────────────────────────────────────────────────────────
+// ── Create Company ─────────────────────────────────────────────
 const createCompany = async (payload: Partial<ICompany>, userId: string) => {
   if (!payload.email) {
     throw new AppError(StatusCodes.BAD_REQUEST, "Company email is required");
@@ -15,10 +15,7 @@ const createCompany = async (payload: Partial<ICompany>, userId: string) => {
 
   const exists = await Company.findOne({ email });
   if (exists) {
-    throw new AppError(
-      StatusCodes.CONFLICT,
-      "Company with this email already exists",
-    );
+    throw new AppError(StatusCodes.CONFLICT, "Company already exists");
   }
 
   const company = await Company.create({
@@ -27,93 +24,64 @@ const createCompany = async (payload: Partial<ICompany>, userId: string) => {
     createdBy: userId,
   });
 
-  // ✅ Auto-set as active company after creation
-  await User.findByIdAndUpdate(userId, { activeCompany: company._id });
+  // ✅ Add + set current
+  await User.findByIdAndUpdate(userId, {
+    $addToSet: { activeCompanies: company._id },
+    currentCompany: company._id,
+  });
 
   return company;
 };
 
-// ── Get All ───────────────────────────────────────────────────────────────
+
+// ── Get All Companies ──────────────────────────────────────────
 const getAllCompanies = async () => {
   return Company.find({ isActive: true }).sort({ createdAt: -1 });
 };
 
-// ── Get Single ────────────────────────────────────────────────────────────
+// ── Get Single Company ─────────────────────────────────────────
 const getSingleCompany = async (id: string) => {
   if (!mongoose.isValidObjectId(id)) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Invalid company ID");
+    throw new AppError(400, "Invalid company ID");
   }
 
   const company = await Company.findById(id);
-  if (!company) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Company not found");
-  }
+  if (!company) throw new AppError(404, "Company not found");
 
   return company;
 };
 
-// ── Select Active Company ─────────────────────────────────────────────────
-// Called after login when user picks which company to work under
-const selectActiveCompany = async (userId: string, companyId: string) => {
-  if (!mongoose.isValidObjectId(companyId)) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Invalid company ID");
-  }
-
-  const company = await Company.findById(companyId);
-  if (!company) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Company not found");
-  }
-
-  const user = await User.findByIdAndUpdate(
-    userId,
-    { activeCompany: new mongoose.Types.ObjectId(companyId) }, // ✅ proper ObjectId
-    { returnDocument:"after", runValidators:true },
-  )
-    .select("-password")
-    .populate("activeCompany", "name email logo");
-
-  if (!user) {
-    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
-  }
-
-  return user;
-};
-
-// ── Update ────────────────────────────────────────────────────────────────
+// ── Update Company (with ownership check) ──────────────────────
 const updateCompany = async (
   id: string,
   payload: Partial<ICompany>,
   userId: string,
 ) => {
   if (!mongoose.isValidObjectId(id)) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Invalid company ID");
+    throw new AppError(400, "Invalid company ID");
   }
 
-  const company = await Company.findByIdAndUpdate(
-    id,
+  const company = await Company.findOneAndUpdate(
+    { _id: id, createdBy: userId }, // ✅ secure
     { ...payload, updatedBy: userId },
-    {      returnDocument: "after",
-      runValidators: true,},
+    { new: true, runValidators: true },
   );
 
   if (!company) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Company not found");
+    throw new AppError(403, "Not authorized to update this company");
   }
 
   return company;
 };
 
-// ── toggleCompanyStatus ────────────────────────────────────────────────────────────────
+// ── Toggle Status ─────────────────────────────────────────────
 const toggleCompanyStatus = async (id: string, userId: string) => {
   if (!mongoose.isValidObjectId(id)) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Invalid company ID");
+    throw new AppError(400, "Invalid company ID");
   }
 
   const company = await Company.findById(id);
-
-  if (!company) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Company not found");
-  }
+  if (!company) throw new AppError(404, "Company not found");
 
   company.isActive = !company.isActive;
   company.updatedBy = new mongoose.Types.ObjectId(userId);
@@ -122,28 +90,79 @@ const toggleCompanyStatus = async (id: string, userId: string) => {
 
   return company;
 };
-// ── Delete ────────────────────────────────────────────────────────────────
+
+// ── selectCompany ────────────────────────────────────────────────────
+const selectCompany = async (userId: string, companyId: string) => {
+  const user = await User.findById(userId);  // Find the user by their ID
+
+  if (!user) throw new AppError(404, "User not found");
+
+  // Check if the user is already part of the company
+  const isMember = user.activeCompanies.some((id) => id.equals(companyId));
+
+  if (!isMember) {
+    // If the company is not already in the user's active companies, add it
+    user.activeCompanies.push(new mongoose.Types.ObjectId(companyId));
+  }
+
+  // Set the selected company as the current active company
+  user.currentCompany = new mongoose.Types.ObjectId(companyId);
+
+  // Save the updated user data
+  await user.save();
+
+  return user;  // Return the updated user object
+};
+
+// ── Remove Company From User ──────────────────────────────────
+const removeCompanyFromUser = async (
+  userId: string,
+  companyId: string,
+) => {
+  const user = await User.findById(userId);
+  if (!user) throw new AppError(404, "User not found");
+
+  user.activeCompanies = user.activeCompanies.filter(
+    (id) => !id.equals(companyId),
+  );
+
+  if (user.currentCompany?.equals(companyId)) {
+    user.currentCompany = null;
+  }
+
+  await user.save();
+
+  return user;
+};
+
+// ── Delete Company (with cleanup) ─────────────────────────────
 const deleteCompanyPermanently = async (id: string) => {
   if (!mongoose.isValidObjectId(id)) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Invalid company ID");
+    throw new AppError(400, "Invalid company ID");
   }
 
   const company = await Company.findByIdAndDelete(id);
+  if (!company) throw new AppError(404, "Company not found");
 
-  if (!company) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Company not found");
-  }
+  // ✅ cleanup users
+  await User.updateMany(
+    { activeCompanies: id },
+    {
+      $pull: { activeCompanies: id },
+      $unset: { currentCompany: "" },
+    },
+  );
 
   return company;
 };
-
 
 export const companyServices = {
   createCompany,
   getAllCompanies,
   getSingleCompany,
-  selectActiveCompany,
   updateCompany,
+  selectCompany,
   toggleCompanyStatus,
-  deleteCompanyPermanently
+  removeCompanyFromUser,
+  deleteCompanyPermanently,
 };

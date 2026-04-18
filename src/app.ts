@@ -63,7 +63,7 @@ app.use("/api", apiLimiter);
 // =============================
 // ✅ 7. Health Check Routes
 // =============================
-app.get("/health", (req: Request, res: Response) => {
+app.get("/health", (_req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     message: "Server is running ✅",
@@ -72,11 +72,11 @@ app.get("/health", (req: Request, res: Response) => {
   });
 });
 
-app.get("/health/live", (req: Request, res: Response) => {
+app.get("/health/live", (_req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Alive ✅" });
 });
 
-app.get("/health/redis", async (req, res) => {
+app.get("/health/redis", async (_req, res) => {
   try {
     await redisClient.ping();
     res.json({ success: true, message: "Redis alive ✅" });

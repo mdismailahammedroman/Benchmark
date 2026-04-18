@@ -1,4 +1,4 @@
-import type { Request,Response } from 'express';
+import type { NextFunction, Request, Response } from "express";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ZodError } from "zod";
 import { envVar } from "../config/envVar.ts";
@@ -7,7 +7,14 @@ import { castError } from "../helpers/cast.error.ts";
 import { validationError } from "../helpers/validation.error.ts";
 import { duplicateError } from "../helpers/duplicate.error.ts";
 
-export const globalErrorHandler = (err: any, req: Request, res: Response, ) => {
+export const globalErrorHandler = (
+  err: any,
+  _req: Request,
+  res: Response,
+  _next: NextFunction,
+) => {
+  void _next;
+
   let statusCode = 500;
   let message = "Internal Server Error";
   let errorSources: any[] = [];
