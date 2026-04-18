@@ -132,10 +132,34 @@ const updateProject = async (projectId: string, projectData:Partial<IProject>) =
     return result
   };
 
+// ── Delete Project  ─────────────────────
+  const deleteProject = async (projectId: string, ) => {
+  const project = await Project.findById(projectId);
+
+  if (!project) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Project not found");
+  }
+
+return await Project.findByIdAndDelete(projectId);
+
+};
+
+
+
+
+
 export const projectServices = {
   createProjectIntoDB,
   myProject,
   listProjects,
   getProject,
   updateProject,
+  deleteProject,
+
+  // archiveProject,
+  // reinstateProject,
+  // uploadDrawings,
+  // deleteDrawing,
 };
+
+// getProjectSummary, after Finished project then implement this 

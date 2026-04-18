@@ -34,8 +34,7 @@ const myProject = catchAsync(async (req: Request, res: Response) => {
 // ── listProjects ─────────────────────────────
 
 const listProjects = catchAsync(async (req: Request, res: Response) => {
-
-  const userId= (req.user as {userId:string}).userId
+  const userId = (req.user as { userId: string }).userId;
   const result = await projectServices.listProjects(userId, req.query);
   sendResponse(res, {
     success: true,
@@ -43,7 +42,7 @@ const listProjects = catchAsync(async (req: Request, res: Response) => {
     message: "Projects retrieved successfully",
     data: result,
   });
-});   
+});
 
 // ── Get ──────────────────────────────
 const getProject = catchAsync(async (req: Request, res: Response) => {
@@ -57,21 +56,32 @@ const getProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-
-
 // ── Update Project ────────────────────────────
-const updateProject=catchAsync(async(req:Request, res:Response)=>{
-
-  const result = await projectServices.updateProject(req.params.id as string, req.body)
+const updateProject = catchAsync(async (req: Request, res: Response) => {
+  const result = await projectServices.updateProject(
+    req.params.id as string,
+    req.body,
+  );
 
   sendResponse(res, {
-    success:true,
-    statusCode:StatusCodes.OK,
-    message:"Project updated successfully",
-    data:result,
-  })
-})
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Project updated successfully",
+    data: result,
+  });
+});
 
+// ── Delete Project (soft) ─────────────────────
+const deleteProject = catchAsync(async (req: Request, res: Response) => {
+  const result = await projectServices.deleteProject(req.params.id as string);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Project deleted successfully",
+    data: result,
+  });
+});
 
 export const projectControllers = {
   createProject,
@@ -79,12 +89,13 @@ export const projectControllers = {
   listProjects,
   getProject,
   updateProject,
-  // updateAdditionalInfo,
-  // deleteProject,
+
+  deleteProject,
+
   // archiveProject,
   // reinstateProject,
   // uploadDrawings,
   // deleteDrawing,
 };
 
-// getProjectSummary,
+// getProjectSummary, after Finished project then implement this 
