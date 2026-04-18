@@ -28,4 +28,19 @@ router.get(
   projectControllers.listProjects,
 );
 
+// ──Projects with id for admin ─────────────────────
+router.get(
+  "/:id",
+  checkAuth( userRole.ADMIN),
+  projectControllers.getProject,
+);
+
+// ── Update Project ────────────────────────────
+
+router.patch(
+  "/:id",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  projectControllers.updateProject,
+);
+
 export const projectRouter = router;

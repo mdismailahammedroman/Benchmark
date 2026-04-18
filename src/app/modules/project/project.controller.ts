@@ -43,13 +43,42 @@ const listProjects = catchAsync(async (req: Request, res: Response) => {
     message: "Projects retrieved successfully",
     data: result,
   });
-});    
+});   
+
+// ── Get ──────────────────────────────
+const getProject = catchAsync(async (req: Request, res: Response) => {
+  const result = await projectServices.getProject(req.params.id as string);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Project fetched",
+    data: result,
+  });
+});
+
+
+
+// ── Update Project ────────────────────────────
+const updateProject=catchAsync(async(req:Request, res:Response)=>{
+
+  const result = await projectServices.updateProject(req.params.id as string, req.body)
+
+  sendResponse(res, {
+    success:true,
+    statusCode:StatusCodes.OK,
+    message:"Project updated successfully",
+    data:result,
+  })
+})
+
+
 export const projectControllers = {
   createProject,
   myProject,
   listProjects,
-  // getProject,
-  // updateProject,
+  getProject,
+  updateProject,
   // updateAdditionalInfo,
   // deleteProject,
   // archiveProject,

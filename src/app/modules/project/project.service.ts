@@ -1,11 +1,11 @@
-import { QueryBuilder } from './../../utils/queryBuilder';
+import { QueryBuilder } from "./../../utils/queryBuilder";
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helpers/AppError";
 import { User } from "../user/user.model";
 import { Project } from "./project.model";
 import type { IProject } from "./project.interface";
 import { UserStatus } from "../user/user.interface";
-import { buildPaginationMeta, getPagination } from '../../utils/pagination';
+import { buildPaginationMeta, getPagination } from "../../utils/pagination";
 
 // ── createProject ─────────────────────────────
 const createProjectIntoDB = async (
@@ -78,7 +78,7 @@ const listProjects = async (
     throw new AppError(StatusCodes.UNAUTHORIZED, "User not active");
   }
 
-  const { page, limit} = getPagination({
+  const { page, limit } = getPagination({
     page: queryParams.page as string,
     limit: queryParams.limit as string,
   });
@@ -106,8 +106,36 @@ const listProjects = async (
   };
 };
 
+// ── Get Single Project ────────────────────────
+
+const getProject = async (projectId: string) => {
+  const project = await Project.findById(projectId);
+  if (!project) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Project not found");
+  }
+  return project;
+};
+
+// ── Update Project ────────────────────────────
+
+const updateProject = async (projectId: string, projectData:Partial<IProject>) => {
+  const project=await Project.findById(projectId)
+  if(!project){
+    throw new AppError(StatusCodes.BAD_REQUEST, "project not found")
+
+  }
+  const result=await Project.findByIdAndUpdate( projectId,
+    {...projectData},
+    {runValidators:true, returnDocument:"after"}
+
+  )
+    return result
+  };
+
 export const projectServices = {
   createProjectIntoDB,
   myProject,
   listProjects,
+  getProject,
+  updateProject,
 };
