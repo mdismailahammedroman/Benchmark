@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import mongoose, { model, Schema, } from "mongoose";
+
+import  { model, Schema, } from "mongoose";
 import { ProjectStatus, type IProject, type IThresholds } from "./project.interface";
 
 const thresholdSchema = new Schema<IThresholds>(
@@ -39,14 +39,9 @@ const projectSchema = new Schema<IProject>(
   },
   {
     timestamps: true,
-    toJSON:  { virtuals: true },
-    toObject: { virtuals: true },
+
   },
 );
 
-// ✅ Catches find, findOne, findById — all at once
-projectSchema.pre(/^find/, function (this: mongoose.Query<any, any>) {
-  this.where({ isDeleted: false });
-});
 
 export const Project = model<IProject>("Project", projectSchema);

@@ -4,6 +4,7 @@ import { authRouter } from "../modules/auth/auth.router";
 import { otpRoutes } from "../modules/otp/otp.route";
 import { companyRoutes } from "../modules/company/company.route";
 import { projectRouter } from "../modules/project/project.route";
+import { sectionRoutes } from "../modules/sections/section.route";
 
 export const routers = Router();
 
@@ -27,6 +28,10 @@ const moduleRoutes = [
   {
     path: "/project",
     route: projectRouter,
+  },
+  {
+    path: "/section",
+    route: sectionRoutes,
   },
 ];
 
