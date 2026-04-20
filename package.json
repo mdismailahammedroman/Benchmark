@@ -10,6 +10,8 @@
     "@types/passport-local": "^1.0.38",
     "@types/sendgrid": "^4.3.0",
     "bcrypt": "^6.0.0",
+    "busboy": "^1.6.0",
+    "cloudinary": "^2.9.0",
     "compression": "^1.8.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

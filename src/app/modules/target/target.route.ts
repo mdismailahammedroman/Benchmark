@@ -10,14 +10,14 @@ export const router=express.Router()
 router.post("/create-target",checkAuth(userRole.USER, userRole.ADMIN), targetController.createTarget)
 // ── list section 
 router.get("/list",checkAuth(userRole.USER, userRole.ADMIN),targetController.targetList)
-// // ── singel section 
-// router.get(
-//   "/:id",
-//   checkAuth(userRole.USER, userRole.ADMIN),
-//   targetController.getSection
-// );
-// // ── update section 
-// router.patch("/update/:id",checkAuth(userRole.USER, userRole.ADMIN),targetController.updateTarget)
+// ── singel section 
+router.get(
+  "/:id",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  targetController.getTargetById
+);
+// ── update section 
+router.patch("/update/:id",checkAuth(userRole.USER, userRole.ADMIN),targetController.updateTarget)
 // // ── Delete Target 
 // router.delete("/:id",checkAuth(userRole.USER, userRole.ADMIN),targetController.deleteTarget)
 // // ── REORDER Target 

@@ -28,8 +28,43 @@ const targetList = catchAsync(async (req: Request, res: Response) => {
     meta: result.meta,
   });
 });
+// ── get target by id ─────────────────────
+const getTargetById = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = (req.user as { userId: string }).userId;
+    const targetId = req.params.id as string;
 
+    const result = await targetServices.getTargetById(
+      userId,
+      targetId
+    );
+
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "Target fetched successfully",
+      data: result,
+    });
+  }
+);
+
+// ── update target  ─────────────────────
+const updateTarget = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as { userId: string }).userId;
+  const targetId = req.params.id as string;
+
+  const result = await targetServices.updateTarget(userId, targetId, req.body);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: " Update target successfully",
+    data: result,
+  });
+});
 export const targetController = {
   createTarget,
   targetList,
+  getTargetById,
+  updateTarget,
 };

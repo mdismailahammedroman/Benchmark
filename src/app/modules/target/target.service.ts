@@ -8,9 +8,7 @@ import { Target } from "./target.model";
 import { QueryBuilder } from "../../utils/queryBuilder";
 import { buildPaginationMeta, getPagination } from "../../utils/pagination";
 
-
-
-// ── create target  ───────────────────── 
+// ── create target  ─────────────────────
 const createTarget = async (userId: string, payload: ITarget) => {
   const user = await User.findById(userId);
 
@@ -39,12 +37,14 @@ const createTarget = async (userId: string, payload: ITarget) => {
   if (count >= 3) {
     throw new AppError(
       StatusCodes.BAD_REQUEST,
-      "Maximum 3 targets allowed per section"
+      "Maximum 3 targets allowed per section",
     );
   }
 
   // ✅ auto order
-  const last = await Target.findOne({ section: payload.section }).sort("-order");
+  const last = await Target.findOne({ section: payload.section }).sort(
+    "-order",
+  );
   const order = last ? last.order + 1 : 1;
 
   const target = await Target.create({
@@ -56,12 +56,8 @@ const createTarget = async (userId: string, payload: ITarget) => {
   return target;
 };
 
-
-// ── list target  ───────────────────── 
-const targetList = async (
-  userId: string,
-  queryParams: Record<string, any>
-) => {
+// ── list target  ─────────────────────
+const targetList = async (userId: string, queryParams: Record<string, any>) => {
   const user = await User.findById(userId);
 
   if (!user || !user.currentCompany) {
@@ -102,9 +98,73 @@ const targetList = async (
     data: targets,
   };
 };
+// ── get target by id ─────────────────────
+const getTargetById = async (userId: string, targetId: string) => {
+  const user = await User.findById(userId);
+
+  if (!user || !user.currentCompany) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Select company first");
+  }
+
+  const target = await Target.findOne({
+    _id: targetId,
+    company: user.currentCompany,
+    isDeleted: false,
+  });
+
+  if (!target) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Target not found");
+  }
+
+  return target;
+};
+
+// ── update target  ─────────────────────
+const updateTarget = async (
+  userId: string,
+  targetId: string,
+  payload: { name?: string },
+) => {
+  const user = await User.findById(userId);
+
+  if (!user || !user.currentCompany) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Select company first");
+  }
+
+  const target = await Target.findOne({
+    _id: targetId,
+    company: user.currentCompany,
+    isDeleted: false,
+  });
+
+  if (!target) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Target not found");
+  }
+
+  // ✅ only allow name update
+  const updateData: Record<string, any> = {};
+
+  if (payload.name !== undefined) {
+    if (typeof payload.name !== "string") {
+      throw new AppError(StatusCodes.BAD_REQUEST, "Name must be string");
+    }
+
+    updateData.name = payload.name.trim();
+  }
+
+  const updated = await Target.findByIdAndUpdate(targetId, updateData, {
+    returnDocument: "after",
+    runValidators: true,
+  });
+
+  return updated;
+};
 
 
-export const targetServices={
+
+export const targetServices = {
   createTarget,
   targetList,
-}
+  getTargetById,
+  updateTarget,
+};
