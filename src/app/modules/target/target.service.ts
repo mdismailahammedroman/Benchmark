@@ -8,6 +8,7 @@ import { Target } from "./target.model";
 import { QueryBuilder } from "../../utils/queryBuilder";
 import { buildPaginationMeta, getPagination } from "../../utils/pagination";
 import { Project } from "../project/project.model";
+import { escapeRegex, parseCSVRows } from "../../helpers/csvUploadHelpers";
 
 // ── create target  ─────────────────────
 const createTarget = async (userId: string, payload: ITarget) => {
@@ -216,63 +217,7 @@ const setBaseReading = async (
   );
 };
 
-// ── CSV helpers ─────────────────────
-interface CSVRow {
-  name: string;
-  easting: number;
-  northing: number;
-  level: number;
-}
 
-const parseCSVRows = (csv: string): CSVRow[] => {
-  const lines = csv.split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) {
-    throw new AppError(
-      StatusCodes.BAD_REQUEST,
-      "CSV must have a header row and at least one data row",
-    );
-  }
-
-  const header = lines[0]!
-    .toLowerCase()
-    .split(",")
-    .map((h) => h.trim());
-  const nameIdx = header.indexOf("name");
-  const eastingIdx = header.indexOf("easting");
-  const northingIdx = header.indexOf("northing");
-  const levelIdx = header.indexOf("level");
-
-  if ([nameIdx, eastingIdx, northingIdx, levelIdx].includes(-1)) {
-    throw new AppError(
-      StatusCodes.BAD_REQUEST,
-      "CSV must have columns: name, easting, northing, level",
-    );
-  }
-
-  const rows: CSVRow[] = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i]!.split(",").map((c) => c.trim());
-    const name = cols[nameIdx] ?? "";
-    if (!name) continue;
-
-    const easting = parseFloat(cols[eastingIdx] ?? "");
-    const northing = parseFloat(cols[northingIdx] ?? "");
-    const level = parseFloat(cols[levelIdx] ?? "");
-
-    if (isNaN(easting) || isNaN(northing) || isNaN(level)) {
-      throw new AppError(
-        StatusCodes.BAD_REQUEST,
-        `Row ${i + 1}: easting, northing, level must be valid numbers`,
-      );
-    }
-
-    rows.push({ name, easting, northing, level });
-  }
-
-  return rows;
-};
-const escapeRegex = (text: string) =>
-  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // ── uploadBaseReadingsCSV ─────────────────────
 
 const uploadBaseReadingsCSV = async (

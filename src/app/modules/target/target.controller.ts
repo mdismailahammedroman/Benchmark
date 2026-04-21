@@ -6,7 +6,7 @@ import { sendResponse } from "../../utils/sendResponse";
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helpers/AppError";
 
-const extractCSV = (req: Request): Promise<string> =>
+export const extractCSV = (req: Request): Promise<string> =>
   new Promise((resolve, reject) => {
     const bb = Busboy({ headers: req.headers });
     const chunks: Buffer[] = [];
