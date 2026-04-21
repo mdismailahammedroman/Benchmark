@@ -7,6 +7,7 @@ import { Section } from "../sections/section.model";
 import { Target } from "./target.model";
 import { QueryBuilder } from "../../utils/queryBuilder";
 import { buildPaginationMeta, getPagination } from "../../utils/pagination";
+import { Project } from "../project/project.model";
 
 // ── create target  ─────────────────────
 const createTarget = async (userId: string, payload: ITarget) => {
@@ -16,36 +17,36 @@ const createTarget = async (userId: string, payload: ITarget) => {
     throw new AppError(StatusCodes.BAD_REQUEST, "Select company first");
   }
 
-  // ✅ check section exists
+  // ✅ Check if section exists
   const section = await Section.findById(payload.section);
-
   if (!section) {
     throw new AppError(StatusCodes.NOT_FOUND, "Section not found");
   }
 
-  // ✅ company validation
+  // ✅ Check if project exists
+  const project = await Project.findById(payload.project);
+  if (!project) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Project not found");
+  }
+
+  // ✅ Check if section's company matches the user's company
   if (!section.company.equals(user.currentCompany)) {
-    throw new AppError(StatusCodes.FORBIDDEN, "Unauthorized");
+    throw new AppError(StatusCodes.FORBIDDEN, "Unauthorized section");
   }
 
-  // 🔥 IMPORTANT: limit 3 targets per section
-  const count = await Target.countDocuments({
-    section: payload.section,
-    isDeleted: false,
-  });
-
-  if (count >= 3) {
-    throw new AppError(
-      StatusCodes.BAD_REQUEST,
-      "Maximum 3 targets allowed per section",
-    );
+  // ✅ Check if the project and section belong to the same company
+  if (!project.company.equals(section.company)) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Project and section are not from the same company");
   }
 
-  // ✅ auto order
-  const last = await Target.findOne({ section: payload.section }).sort(
-    "-order",
-  );
-  const order = last ? last.order + 1 : 1;
+  // ✅ Check if project and section are related
+  if (!section.project.equals(project._id)) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Section does not belong to the specified project");
+  }
+
+  // ✅ Auto order for the new target
+  const lastTarget = await Target.findOne({ section: payload.section }).sort("-order");
+  const order = lastTarget ? lastTarget.order + 1 : 1;
 
   const target = await Target.create({
     ...payload,
@@ -55,7 +56,6 @@ const createTarget = async (userId: string, payload: ITarget) => {
 
   return target;
 };
-
 // ── list target  ─────────────────────
 const targetList = async (userId: string, queryParams: Record<string, any>) => {
   const user = await User.findById(userId);

@@ -10,7 +10,7 @@ export const router = express.Router();
 // ── Project CRUD ─────────────────────
 router.post(
   "/live-project",
-  checkAuth(userRole.ADMIN),
+  checkAuth(userRole.USER),
   zodValidateRequest(projectCreateValidation),
   projectControllers.createProject,
 );
@@ -22,11 +22,7 @@ router.get(
   projectControllers.myProject,
 );
 // ── listProjects ─────────────────────
-router.get(
-  "/",
-  checkAuth(userRole.USER, userRole.ADMIN),
-  projectControllers.listProjects,
-);
+router.get("/", checkAuth(userRole.ADMIN), projectControllers.listProjects);
 
 // ──Projects with id for admin ─────────────────────
 router.get("/:id", checkAuth(userRole.ADMIN), projectControllers.getProject);
@@ -54,7 +50,5 @@ router.delete(
   checkAuth(userRole.ADMIN),
   projectControllers.deleteProject,
 );
-
-
 
 export const projectRouter = router;

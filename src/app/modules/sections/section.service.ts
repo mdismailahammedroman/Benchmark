@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { AppError } from "../../helpers/AppError";
+import { QueryBuilder } from "../../utils/queryBuilder";
 import { Project } from "../project/project.model";
 import { User } from "../user/user.model";
 import type { ISection } from "./section.interface";
@@ -41,8 +42,70 @@ const createSection = async (
 };
 
 // ── list section  ─────────────────────
-const listSections = async (projectId: string) => {
-  return Section.find({ project: projectId }).sort({ order: 1 });
+
+const adminListSections = async (
+  projectId: string,
+  queryParams: Record<string, unknown>,
+) => {
+  const project = await Project.findById(projectId);
+
+  if (!project) {
+    throw new AppError(404, "Project not found");
+  }
+
+  const baseQuery = Section.find({ project: projectId });
+
+  const queryBuilder = new QueryBuilder(baseQuery, queryParams)
+    .search(["name"])
+    .filter()
+    .sort()
+    .fields()
+    .paginate();
+
+  const sections = await queryBuilder
+    .build()
+    .populate("project", "name reference")
+    .populate("company", "name");
+
+  return sections;
+};
+
+const myProjectSections = async (
+  userId: string,
+  projectId: string,
+  queryParams: Record<string, unknown>,
+) => {
+  const user = await User.findById(userId);
+
+  if (!user?.currentCompany) {
+    throw new AppError(400, "Select company first");
+  }
+
+  const project = await Project.findOne({
+    _id: projectId,
+    company: user.currentCompany,
+    isDeleted: false,
+  });
+
+  if (!project) {
+    throw new AppError(403, "Unauthorized project");
+  }
+
+  const baseQuery = Section.find({
+    project: projectId,
+    company: user.currentCompany,
+  });
+
+  const queryBuilder = new QueryBuilder(baseQuery, queryParams)
+    .search(["name"])
+    .filter()
+    .sort()
+    .fields()
+    .paginate();
+
+  const sections = await queryBuilder.build();
+
+  return sections;
 };
 
 // ── singel section  ─────────────────────
@@ -80,7 +143,8 @@ const reorderSection = async (projectId: string, sections: any[]) => {
 };
 export const sectionService = {
   createSection,
-  listSections,
+  adminListSections,
+  myProjectSections,
   getSection,
   updateSection,
   deleteSection,

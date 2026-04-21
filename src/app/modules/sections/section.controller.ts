@@ -19,13 +19,32 @@ const createSection = catchAsync(async (req: Request, res: Response, ) => {
 
 
 // ── list section  ─────────────────────
-const listSections = catchAsync(async (req: Request, res: Response) => {
-  const result = await sectionService.listSections(req.params.projectId as string);
+const adminListSections = catchAsync(async (req: Request, res: Response) => {
+  const result = await sectionService.adminListSections(
+    req.params.projectId as string, req.query
+  );
 
   sendResponse(res, {
     success: true,
     statusCode: 200,
-    message: "Sections fetched",
+    message: "Admin sections fetched",
+    data: result,
+  });
+});
+
+const myProjectSections = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as {userId:string}).userId;
+
+  const result = await sectionService.myProjectSections(
+    userId,
+    req.params.projectId as string,
+    req.query
+  );
+
+  sendResponse(res, {
+    success: true,
+    statusCode: 200,
+    message: "My project sections fetched",
     data: result,
   });
 });
@@ -81,7 +100,8 @@ const reorderSection = catchAsync(async (req: Request, res: Response) => {
 
 export const sectionController = {
   createSection,
-  listSections,
+  adminListSections,
+  myProjectSections,
   getSection,
   updateSection,
   deleteSection,
