@@ -38,10 +38,9 @@ const listSurveyReadings = catchAsync(async (req: Request, res: Response) => {
 // ── GET SINGLE survery ─────────────────────
 const getSurveyReadingById = catchAsync(
   async (req: Request, res: Response) => {
-    const userId=(req.user as {userId:string}).userId
-    const result = await surveyServices.getSurveyReadingById(
-userId
-    );
+  const surveyId = req.params.id as string;  // Get projectId from request parameters
+    console.log("Fetching Survey ID: ", surveyId);
+  const result = await surveyServices.getSurveyReadingById(surveyId);
 
     sendResponse(res, {
       success: true,
@@ -53,9 +52,9 @@ userId
 );
 // ── update survery ─────────────────────
 const updateSurveyReading = catchAsync(async (req: Request, res: Response) => {
-  const userId=(req.user as {userId:string}).userId
+  const surveyId = req.params.id as string; 
   const result = await surveyServices.updateSurveyReading(
-userId,req.body
+surveyId, req.body
   );
 
   sendResponse(res, {
@@ -105,6 +104,23 @@ const getSurveyReadingsByUser = catchAsync(async (req: Request, res: Response) =
     data: result,
   });
 });
+
+
+// ── Copy Survey Reading ─────────────────────
+const copySurveyReading = catchAsync(async (req: Request, res: Response) => {
+  const surveyId = req.params.id as string; // Get the surveyId from request params
+
+  const result = await surveyServices.copySurveyReading(surveyId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.CREATED,
+    message: "Survey reading copied successfully",
+    data: result,
+  });
+});
+
+
 // ── delete survery ─────────────────────
 const deleteSurveyReading = catchAsync(async (req: Request, res: Response) => {
   const userId=(req.user as {userId:string}).userId
@@ -139,6 +155,7 @@ export const surveyControllers = {
   getSurveyReadingById,
   updateSurveyReading,
   getSurveyReadingsByUser,
+  copySurveyReading,
   deleteSurveyReading,
   getSurveyTable,
 };

@@ -227,17 +227,17 @@ const listSurveyReadings = async (userId: string) => {
 };
 
 // ── GET SINGLE survery ─────────────────────
-const getSurveyReadingById = async (id: string) => {
-  const data = await SurveyReading.findById(id)
+const getSurveyReadingById = async (surveyId: string) => {
+
+  const data = await SurveyReading.findById(surveyId)
     .populate("project")
     .populate("section")
     .populate("target");
 
-  if (!data) throw new AppError(StatusCodes.NOT_FOUND, "Not found");
+  if (!data) throw new AppError(StatusCodes.NOT_FOUND, "Survey not found");
 
   return data;
 };
-
 
 // ── get survery ReadingsByUser  ─────────────────────
 export const getSurveyReadingsByUser = async (userId: string) => {
@@ -299,6 +299,37 @@ const getSurveyTable = async (projectId: string) => {
 
   return surveys;
 };
+// ── Get Table survery ─────────────────────
+const copySurveyReading = async (surveyId: string) => {
+  // Fetch the original survey reading by ID
+  const originalSurvey = await SurveyReading.findById(surveyId)
+    .populate("project")
+    .populate("section")
+    .populate("target");
+
+  if (!originalSurvey) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Survey not found");
+  }
+
+  // Create a new survey reading with the same data
+  const newSurvey = new SurveyReading({
+    project: originalSurvey.project,
+    section: originalSurvey.section,
+    target: originalSurvey.target,
+    company: originalSurvey.company,
+    surveyDate: originalSurvey.surveyDate,
+    baseReadings: originalSurvey.baseReadings,
+    surveyReadings: originalSurvey.surveyReadings,
+    movementFromBase: originalSurvey.movementFromBase,
+    createdBy: originalSurvey.createdBy,
+    isDeleted: originalSurvey.isDeleted,
+  });
+
+  // Save the new survey reading
+  await newSurvey.save();
+
+  return newSurvey;
+};
 
 export const surveyServices = {
   createSurveyReading,
@@ -307,6 +338,7 @@ export const surveyServices = {
   getSurveyReadingById,
   getSurveyReadingsByUser,
   updateSurveyReading,
+  copySurveyReading,
   deleteSurveyReading,
   getSurveyTable,
 };

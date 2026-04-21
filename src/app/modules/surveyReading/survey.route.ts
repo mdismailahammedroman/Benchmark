@@ -43,7 +43,7 @@ router.get(
 
 router.get(
   "/:id",
-  checkAuth(userRole.USER, userRole.ADMIN),
+  checkAuth(userRole.USER),
   surveyControllers.getSurveyReadingById,
 );
 
@@ -52,6 +52,12 @@ router.patch(
   checkAuth(userRole.USER),
   zodValidateRequest(updateSurveyReadingValidation),
   surveyControllers.updateSurveyReading,
+);
+
+router.post(
+  "/copy/:id",  // Route to copy a survey by ID
+  checkAuth(userRole.USER),
+  surveyControllers.copySurveyReading,
 );
 
 router.delete(
