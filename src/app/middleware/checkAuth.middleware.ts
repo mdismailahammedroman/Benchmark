@@ -6,12 +6,17 @@ import { verifyAccessToken } from "../utils/jwt.ts";
 import { User } from "../modules/user/user.model.ts";
 import { UserStatus } from "../modules/user/user.interface.ts";
 
-
 export const checkAuth =
   (...allowedRoles: string[]) =>
   async (req: Request, _res: Response, next: NextFunction) => {
     try {
-      const token = req.cookies?.accessToken;
+            const cookieToken = req.cookies?.accessToken;
+
+      const headerToken = req.headers.authorization?.startsWith("Bearer ")
+        ? req.headers.authorization.split(" ")[1]
+        : null;
+
+      const token = cookieToken || headerToken;
 
       if (!token) {
         throw new AppError(
@@ -24,7 +29,10 @@ export const checkAuth =
       const decoded = verifyAccessToken(token) as AuthJwtPayload;
 
       if (!decoded?.userId) {
-        throw new AppError(StatusCodes.UNAUTHORIZED, "Invalid or expired token");
+        throw new AppError(
+          StatusCodes.UNAUTHORIZED,
+          "Invalid or expired token",
+        );
       }
 
       // ✅ Check user exists
@@ -51,7 +59,7 @@ export const checkAuth =
       }
 
       // ✅ Role-based authorization
-      if (allowedRoles.length && !allowedRoles.includes(decoded.role)) {
+      if (allowedRoles.length && !allowedRoles.includes(user.role)) {
         throw new AppError(
           StatusCodes.FORBIDDEN,
           "You are not authorized to access this route",

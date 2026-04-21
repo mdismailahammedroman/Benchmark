@@ -1,80 +1,77 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import mongoose, { Schema } from "mongoose";
 import {
   userRole,
   UserStatus,
   type IAuthProvider,
   type IUser,
-} from "./user.interface.ts";
+} from "./user.interface";
 
-const authProviderSchema = new mongoose.Schema<IAuthProvider>(
+const authProviderSchema = new Schema<IAuthProvider>(
   {
     provider: { type: String, required: true },
     providerId: { type: String, required: true },
   },
-  {
-    _id: false,
-    versionKey: false,
-  },
+  { _id: false },
 );
 
-const userSchema = new mongoose.Schema<IUser>(
+const userSchema = new Schema<IUser>(
   {
-    fullName: {
-      type: String,
-      required: true,
-    },
+    fullName: { type: String, required: true, trim: true },
     email: {
       type: String,
       required: true,
       unique: true,
       lowercase: true,
-      index: true, // Index the email for faster lookups
+      trim: true,
+      index: true,
     },
     password: {
       type: String,
       required: true,
+      select: false,
     },
-    company: {
-      type: Schema.Types.ObjectId,
+    // ✅ All companies user is part of
+    activeCompanies: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Company",
+      },
+    ],
+
+    // ✅ Currently selected company
+    currentCompany: {
+      type: mongoose.Schema.Types.ObjectId,
       ref: "Company",
-      required: true,
-    },
-    role: {
-      type: String,
-      required: true,
-      enum: Object.values(userRole) as string[],
-      default: userRole.USER,
-      index: true, // Index role for faster searches
-    },
-    isVerified: {
-      type: Boolean,
-      default: false,
-    },
-    isDeleted: { type: Boolean, default: false },
-    status: {
-      type: String,
-      enum: Object.values(UserStatus) as string[],
-      default: UserStatus.PENDING,
+      default: null,
     },
 
+    role: {
+      type: String,
+      enum: Object.values(userRole),
+      default: userRole.USER,
+      index: true,
+    },
+    isVerified: { type: Boolean, default: false },
+    isDeleted: { type: Boolean, default: false, index: true },
+    status: {
+      type: String,
+      enum: Object.values(UserStatus),
+      default: UserStatus.PENDING,
+    },
     authProvider: authProviderSchema,
-    profilePicture: {
-      type: String,
-    },
-    lastLogin: {
-      type: Date,
-    },
-    address: {
-      type: String,
-    },
-    phoneNumber: {
-      type: String,
-    },
-    updatedBy: {
-      type: String,
-    },
+    profilePicture: String,
+    lastLogin: Date,
+    address: String,
+    phoneNumber: String,
+    updatedBy: String,
   },
   { timestamps: true },
 );
+
+// Exclude soft-deleted users from all queries
+userSchema.pre(/^find/, function (this: mongoose.Query<any, any>) {
+  this.where({ isDeleted: false });
+});
 
 export const User = mongoose.model<IUser>("User", userSchema);

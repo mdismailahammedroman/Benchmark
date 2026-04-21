@@ -1,0 +1,42 @@
+import { Types } from "mongoose";
+
+export enum ProjectStatus {
+  LIVE = "live",
+  ARCHIVED = "archived",
+}
+
+export interface IThresholds {
+  eastingWarning: number;
+  northingWarning: number;
+  levelWarning: number;
+  eastingAlert: number;
+  northingAlert: number;
+  levelAlert: number;
+}
+
+export interface IProject {
+  name: string;
+  reference?: string;
+  frequency?: string;
+  instrumentation?: string;
+
+  thresholds: IThresholds;
+  additionalInfo?: string;
+
+  owner: Types.ObjectId;
+  company: Types.ObjectId;
+
+  status: ProjectStatus;
+  archivedAt?: Date | null;
+  archivedBy?: Types.ObjectId | null;
+
+  hasBaseReadings: boolean;
+  lastSurveyDate?: Date | null;
+  surveyCount: number;
+
+  isDeleted: boolean;
+  deletedAt?: Date | null;
+
+  createdAt: Date;
+  updatedAt: Date;
+}

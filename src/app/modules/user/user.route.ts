@@ -1,14 +1,20 @@
 import express from "express";
-import { userController } from "./user.controller.ts";
-import { checkAuth } from "../../middleware/checkAuth.middleware.ts";
-import { userRole } from "./user.interface.ts";
+import { userController } from "./user.controller";
+import { checkAuth } from "../../middleware/checkAuth.middleware";
+import { userRole } from "./user.interface";
+import { zodValidateRequest } from "../../middleware/validateRequest";
+import { userCreateValidation } from "./user.validate";
 
 export const router = express.Router();
 
-// 🔹 Public routes
-router.post("/register", userController.registerUser);
+// ── Public ────────────────────────────────────────────────────────────────
+router.post(
+  "/register",
+  zodValidateRequest(userCreateValidation),
+  userController.registerUser,
+);
 
-// 🔹 User self routes (any authenticated user)
+// ── Authenticated user (self) ─────────────────────────────────────────────
 router.get(
   "/myself",
   checkAuth(...Object.values(userRole)),
@@ -21,7 +27,8 @@ router.patch(
   userController.updateUser,
 );
 
-// 🔹 Admin routes
+
+// ── Admin only ────────────────────────────────────────────────────────────
 router.get(
   "/admin",
   checkAuth(userRole.ADMIN),
@@ -40,7 +47,13 @@ router.patch(
   userController.updateUserByAdminController,
 );
 
-// 🔹 Admin can delete any user
+// ✅ Was missing before
+router.patch(
+  "/admin/update-role/:id",
+  checkAuth(userRole.ADMIN),
+  userController.updateUserRoleController,
+);
+
 router.delete(
   "/admin/delete-user/:id",
   checkAuth(userRole.ADMIN),

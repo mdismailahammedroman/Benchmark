@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type {  Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync.ts";
-import { userCreateValidation } from "./user.validate.ts";
 import { UserService } from "./user.service.ts";
 import { sendResponse } from "../../utils/sendResponse.ts";
 import { StatusCodes } from "http-status-codes";
@@ -11,9 +10,9 @@ import type { IUpdateUser } from "./user.interface.ts";
 // Register User
 const registerUser = catchAsync(
   async (req: Request, res: Response, ) => {
-    const validatedData = userCreateValidation.parse(req.body);
 
-    const result = await UserService.registerUser(validatedData);
+
+    const result = await UserService.registerUser(req.body);
 
     sendResponse(res, {
       success: true,
@@ -62,7 +61,7 @@ const updateUser = catchAsync(
 );
 const getAllUsersController = catchAsync(
   async (req: Request, res: Response, ) => {
-    const user = req.user as any; // JWT থেকে আসা
+    const user = req.user as any; // come to JWT 
     const adminId = user.userId;
 
     const { users, meta } = await UserService.getAllUsers(adminId, req.query);
@@ -116,25 +115,34 @@ const updateUserRoleController = catchAsync(
   async (req: Request, res: Response) => {
     const adminId = (req.user as any).userId;
     const userId = req.params.id as string;
-    const { role } = req.body; // নতুন role
+    const { role } = req.body; // new role
 
-    const updatedUser = await UserService.updateUserRoleByAdmin(
-      adminId,
-      userId,
-      role,
-    );
+ const result = await UserService.updateUserRoleByAdmin(
+    adminId,
+    userId,
+    role,
+  );
 
-    sendResponse(res, {
+  if (!result.updated) {
+    return sendResponse(res, {
       success: true,
       statusCode: StatusCodes.OK,
-      message: "User role updated successfully",
-      data: updatedUser,
+      message: "User already has this role",
+      data: null,
     });
-  },
-);
+  }
+
+  return sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "User role updated successfully",
+    data: result.user,
+  });
+});
+
 
 const deleteUserController = catchAsync(async (req, res) => {
-  const requesterId = (req.user as any).userId; // JWT থেকে আসা
+  const requesterId = (req.user as any).userId; // JWT 
   const userId = req.params.id as string; // route parameter
 
   const result = await UserService.deleteUser(requesterId, userId);

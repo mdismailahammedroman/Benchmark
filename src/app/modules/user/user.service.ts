@@ -1,184 +1,185 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { StatusCodes } from "http-status-codes";
-import { envVar } from "../../config/envVar.ts";
-import { AppError } from "../../helpers/AppError.ts";
-import { User } from "./user.model.ts";
+import { envVar } from "../../config/envVar";
+import { AppError } from "../../helpers/AppError";
+import { User } from "./user.model";
 import bcrypt from "bcrypt";
-import { userRole, UserStatus, type IUpdateUser, type IUser } from "./user.interface.ts";
-import { pick } from "../../utils/pick.ts";
-import { buildPaginationMeta } from "../../utils/pagination.ts";
-import { QueryBuilder } from "../../utils/queryBuilder.ts";
-import { otpServices } from "../otp/otp.service.ts";
+import {
+  userRole,
+  UserStatus,
+  type IUpdateUser,
+  type IUser,
+} from "./user.interface";
+import { pick } from "../../utils/pick";
+import { buildPaginationMeta } from "../../utils/pagination";
+import { QueryBuilder } from "../../utils/queryBuilder";
+import { otpServices } from "../otp/otp.service";
 
-
-// Register User and Send OTP
+// ── Register ──────────────────────────────────────────────────────────────
 const registerUser = async (payload: Partial<IUser>) => {
-  if (!payload.email)
-    throw new AppError(StatusCodes.BAD_REQUEST, "Email required");
-
-  if (!payload.password)
-    throw new AppError(StatusCodes.BAD_REQUEST, "Password required");
-
-  if (!payload.company)
-    throw new AppError(StatusCodes.BAD_REQUEST, "Company required");
+  if (!payload.email || !payload.password || !payload.fullName) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Missing required fields");
+  }
 
   const existingUser = await User.findOne({ email: payload.email });
+  if (existingUser) {
+    throw new AppError(StatusCodes.CONFLICT, "User already exists");
+  }
 
-  if (existingUser)
-    throw new AppError(StatusCodes.BAD_REQUEST, "User already exists");
-
-  // hash password
   const hashedPassword = await bcrypt.hash(
     payload.password,
-    parseInt(envVar.BCRYPT_SALT_ROUNDS || "10")
+    parseInt(envVar.BCRYPT_SALT_ROUNDS || "10"),
   );
 
   const newUser = await User.create({
-    ...payload,
+    fullName: payload.fullName,
+    email: payload.email,
     password: hashedPassword,
     status: UserStatus.PENDING,
     isVerified: false,
   });
 
+  // Send OTP for email verification
   await otpServices.sendOtpForNewUser(newUser.email);
 
-  const safeUser = await User.findById(newUser._id).select("-password");
-
-  return {
-    user: safeUser,
-  };
+  const user = await User.findById(newUser._id).select("-password");
+  return { user };
 };
 
-
-// Get My Profile
+// ── Get My Profile ────────────────────────────────────────────────────────
 const getMyProfile = async (userId: string) => {
-  // Find the user and exclude the password field
-  const user = await User.findById(userId).select("-password");
+  const user = await User.findById(userId)
+    .select("-password")
+    .populate("activeCompanies", "name email logo")
+    .populate("currentCompany", "name email logo");
+
   if (!user) {
-    throw new AppError(StatusCodes.NOT_FOUND, "User not found.");
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
   }
-
-  // Check if the user is verified
   if (!user.isVerified) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "User is not verified.");
+    throw new AppError(StatusCodes.UNAUTHORIZED, "Email not verified");
   }
-
-  // Check if the user is active
   if (user.status !== UserStatus.ACTIVE) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "User is not active.");
+    throw new AppError(StatusCodes.FORBIDDEN, "Account is not active");
   }
 
   return user;
 };
 
-// Update My Profile
-const updateMyProfile = async (userId: string, update: Partial<IUpdateUser>) => {
+// ── Update My Profile ─────────────────────────────────────────────────────
+const updateMyProfile = async (
+  userId: string,
+  update: Partial<IUpdateUser>,
+) => {
   const existUser = await User.findById(userId).select("-password");
   if (!existUser) {
     throw new AppError(StatusCodes.NOT_FOUND, "User not found");
   }
-
   if (!existUser.isVerified) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "User is not verified");
+    throw new AppError(StatusCodes.UNAUTHORIZED, "Email not verified");
   }
-
   if (existUser.status !== UserStatus.ACTIVE) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "User is not active");
+    throw new AppError(StatusCodes.FORBIDDEN, "Account is not active");
   }
 
-  // Pick only allowed fields to prevent unwanted updates
-  const allowedFields: (keyof IUpdateUser)[] = ["fullName", "phoneNumber"];
+  const allowedFields: (keyof IUpdateUser)[] = [
+    "fullName",
+    "phoneNumber",
+    "address",
+    "profilePicture",
+  ];
   const safeUpdate = pick(update, allowedFields);
 
   const updatedUser = await User.findByIdAndUpdate(
     userId,
     { $set: safeUpdate },
-    { new: true, runValidators: true }
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
   ).select("-password");
 
   return updatedUser;
 };
 
-
-// Admin / User Management
-// GET /api/v1/users → List all users
-const getAllUsers = async (adminId: string, queryParams: any) => {
-  // 1️⃣ Check if requester is admin
-  const admin = await User.findById(adminId).select("-password");
+// ── Admin: Get All Users ──────────────────────────────────────────────────
+const getAllUsers = async (
+  adminId: string,
+  queryParams: Record<string, unknown>,
+) => {
+  const admin = await User.findById(adminId);
   if (!admin) {
     throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
   }
   if (admin.role !== userRole.ADMIN) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized");
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
   }
 
-  // 2️⃣ Build query using QueryBuilder
-  const query = new QueryBuilder(User.find(), queryParams)
+  const queryBuilder = new QueryBuilder(User.find(), queryParams)
     .search(["fullName", "email"])
     .filter()
     .sort()
     .fields()
-    .paginate()
-    .build();
+    .paginate();
 
-  const users = await query;
+  const users = await queryBuilder.build();
 
-  // 3️⃣ Pagination metadata
-  const totalCount = await User.countDocuments();
+  // ✅ Count with filters applied — not a bare countDocuments()
+  const totalCount = await User.countDocuments({
+    isDeleted: false,
+    ...(queryParams.status ? { status: queryParams.status } : {}),
+  });
+
   const meta = buildPaginationMeta(
     totalCount,
     Number(queryParams.page) || 1,
-    Number(queryParams.limit) || 10
+    Number(queryParams.limit) || 10,
   );
 
   return { users, meta };
 };
 
-
-// Get user profile by admin
+// ── Admin: Get Single User ────────────────────────────────────────────────
 const getUserByAdmin = async (adminId: string, userId: string) => {
-  // 1️⃣ Check if requester is admin
-  const admin = await User.findById(adminId).select("-password");
-  if (!admin) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
-  }
-  if (admin.role !== userRole.ADMIN) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized");
+  const admin = await User.findById(adminId);
+  if (!admin || admin.role !== userRole.ADMIN) {
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
   }
 
-  // 2️⃣ Get the target user
-  const user = await User.findById(userId).select("-password");
+  const user = await User.findById(userId)
+    .select("-password")
+    .populate("activeCompanies", "name email")
+    .populate("currentCompany", "name email");
+
   if (!user) {
     throw new AppError(StatusCodes.NOT_FOUND, "User not found");
   }
 
   return user;
-}; 
-// PATCH /api/v1/users/:id → Update user (admin only)
+};
 
+// ── Admin: Update User ────────────────────────────────────────────────────
 const updateUserByAdmin = async (
   adminId: string,
   userId: string,
-  update: Partial<IUpdateUser>
+  update: Partial<IUpdateUser>,
 ) => {
-  // 1️⃣ Check if requester is admin
-  const admin = await User.findById(adminId).select("-password");
-  if (!admin) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
-  }
-  if (admin.role !== userRole.ADMIN) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized");
+  const admin = await User.findById(adminId);
+  if (!admin || admin.role !== userRole.ADMIN) {
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
   }
 
-  // 2️⃣ Pick allowed fields (admin can update more fields if needed)
-  const allowedFields: (keyof IUpdateUser)[] = ["fullName", "phoneNumber"];
+  const allowedFields: (keyof IUpdateUser)[] = [
+    "fullName",
+    "phoneNumber",
+    "address",
+    "profilePicture",
+  ];
   const safeUpdate = pick(update, allowedFields);
 
-  // 3️⃣ Update user
   const updatedUser = await User.findByIdAndUpdate(
     userId,
     { $set: safeUpdate },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true },
   ).select("-password");
 
   if (!updatedUser) {
@@ -186,39 +187,21 @@ const updateUserByAdmin = async (
   }
 
   return updatedUser;
-}; 
+};
 
+// ── Admin: Update Role ────────────────────────────────────────────────────
 const updateUserRoleByAdmin = async (
   adminId: string,
   userId: string,
-  newRole: userRole
+  newRole: userRole,
 ) => {
-  // 1️⃣ চেক কর admin
-  const admin = await User.findById(adminId).select("-password");
-  if (!admin) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Admin not found");
-  }
-  if (admin.role !== userRole.ADMIN) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "Your not Authorized");
+  const admin = await User.findById(adminId);
+  if (!admin || admin.role !== userRole.ADMIN) {
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
   }
 
-  // 2️⃣ চেক কর user আছে কিনা
-  const user = await User.findById(userId).select("-password");
-  if (!user) {
-    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
-  }
-
-  // 3️⃣ Update role
-  user.role = newRole;
-  await user.save();
-
-  return user;
-};
-// DELETE /api/v1/users/:id → Delete user
-const deleteUser = async (requesterId: string, userId: string) => {
-  const requester = await User.findById(requesterId).select("-password");
-  if (!requester) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Requester not found");
+  if (!Object.values(userRole).includes(newRole)) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Invalid role value");
   }
 
   const user = await User.findById(userId);
@@ -226,14 +209,57 @@ const deleteUser = async (requesterId: string, userId: string) => {
     throw new AppError(StatusCodes.NOT_FOUND, "User not found");
   }
 
-  // ✅ Only admin or the user itself can delete
-  if (requester.role !== userRole.ADMIN && requesterId !== userId) {
-    throw new AppError(StatusCodes.UNAUTHORIZED, "You are not authorized to delete this user");
+  // 👉 same role case
+  if (user.role === newRole) {
+    return {
+      updated: false,
+      user: null,
+    };
   }
 
-  await User.findByIdAndDelete(userId);
+  const updatedUser = await User.findByIdAndUpdate(
+    userId,
+    { role: newRole },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    },
+  ).select("-password");
+
+  return {
+    updated: true,
+    user: updatedUser,
+  };
+};
+
+// ── Delete User (soft) ────────────────────────────────────────────────────
+const deleteUser = async (requesterId: string, userId: string) => {
+  const requester = await User.findById(requesterId);
+  if (!requester) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Requester not found");
+  }
+
+  // Only admin or the user themselves
+  if (requester.role !== userRole.ADMIN && requesterId !== userId) {
+    throw new AppError(StatusCodes.FORBIDDEN, "Not authorized");
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  // ✅ Soft delete — preserves referential integrity
+  await User.findByIdAndUpdate(userId, {
+    isDeleted: true,
+    status: UserStatus.BLOCKED,
+    activeCompanies: [],
+    currentCompany: null,
+  });
+
   return { message: "User deleted successfully" };
 };
+
 export const UserService = {
   registerUser,
   getMyProfile,

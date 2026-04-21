@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Query } from "mongoose";
+import { getPagination } from "./pagination";
 
 export type QueryParams = {
   search?: string;
@@ -25,7 +26,7 @@ export class QueryBuilder<T> {
 
       this.query = this.query.find({
         $or: searchableFields.map((field) => ({
-           [field as keyof T]: regex,
+          [field as keyof T]: regex,
         })),
       }) as any;
     }
@@ -40,7 +41,7 @@ export class QueryBuilder<T> {
 
     const filterString = JSON.stringify(filters).replace(
       /\b(gte|gt|lte|lt)\b/g,
-      (match) => `$${match}`
+      (match) => `$${match}`,
     );
 
     this.query = this.query.find(JSON.parse(filterString));
@@ -68,11 +69,13 @@ export class QueryBuilder<T> {
   }
 
   paginate() {
-    const page = Number(this.params.page) || 1;
-    const limit = Number(this.params.limit) || 10;
-    const skip = (page - 1) * limit;
+    const { limit, skip } = getPagination({
+      page: Number(this.params.page),
+      limit: Number(this.params.limit),
+    });
 
     this.query = this.query.skip(skip).limit(limit);
+
     return this;
   }
 

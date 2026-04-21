@@ -18,6 +18,7 @@ const credentialLogin = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     passport.authenticate("local", async (err: any, user: any, info: any) => {
       if (err) return next(err);
+      
       if (!user)
         return next(
           new AppError(StatusCodes.FORBIDDEN, info?.message || "Login failed"),
