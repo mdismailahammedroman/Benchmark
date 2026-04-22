@@ -14,6 +14,25 @@ import { Target } from "../target/target.model";
 import { escapeRegex, parseCSVRows } from "../../helpers/csvUploadHelpers";
 import mongoose from "mongoose";
 
+
+
+type RAGColor = 'green' | 'amber' | 'red';
+
+const getRAGStatus = (
+  movement: number, 
+  warningThreshold: number, 
+  alertThreshold: number
+): RAGColor => {
+  const absMovement = Math.abs(movement);
+  
+  if (absMovement >= alertThreshold) {
+    return 'red';
+  }
+  if (absMovement >= warningThreshold) {
+    return 'amber';
+  }
+  return 'green';
+};
 // ──  createSurvey ─────────────────────
 const createSurveyReading = async (userId: string, payload: ICreateSurveyReadingPayload) => {
   const user = await User.findById(userId);
@@ -47,7 +66,7 @@ const createSurveyReading = async (userId: string, payload: ICreateSurveyReading
     _id: target.project,
     company: companyId,
     isDeleted: false,
-  });
+  }).populate('triggerLimits'); // ✅ Populate trigger limits
 
   if (!project) {
     throw new AppError(StatusCodes.FORBIDDEN, "Unauthorized project");
@@ -75,9 +94,25 @@ const createSurveyReading = async (userId: string, payload: ICreateSurveyReading
     level: surveyReadings.level - baseReadings.level,
   };
   
-    const existingSurveyReading = await SurveyReading.findOne({
+  // ✅ Get thresholds from project
+  const thresholds = project.thresholds; // বা project.triggerLimits
+  const warningE = thresholds?.eastingWarning ?? 0.005;
+  const warningN = thresholds?.northingWarning ?? 0.005;
+  const warningZ = thresholds?.levelWarning ?? 0.005;
+  const alertE = thresholds?.eastingAlert ?? 0.008;
+  const alertN = thresholds?.northingAlert ?? 0.008;
+  const alertZ = thresholds?.levelAlert ?? 0.008;
+
+  // ✅ Calculate RAG Status for each axis
+  const ragStatus = {
+    easting: getRAGStatus(movementFromBase.easting, warningE, alertE),
+    northing: getRAGStatus(movementFromBase.northing, warningN, alertN),
+    level: getRAGStatus(movementFromBase.level, warningZ, alertZ),
+  };
+  
+  const existingSurveyReading = await SurveyReading.findOne({
     target: payload.target,
-    surveyDate: payload.surveyDate, // Check if the same surveyDate and target already exists
+    surveyDate: payload.surveyDate,
     isDeleted: false,
   });
 
@@ -94,6 +129,7 @@ const createSurveyReading = async (userId: string, payload: ICreateSurveyReading
     baseReadings,
     surveyReadings,
     movementFromBase,
+    ragStatus, // ✅ Save RAG status
     createdBy: userId,
     isDeleted: false,
   });
@@ -101,7 +137,7 @@ const createSurveyReading = async (userId: string, payload: ICreateSurveyReading
   return surveyReading;
 };
 
-
+// ── upload csv survey ─────────────────────
 const uploadSurveysCSV = async (
   userId: string,
   fallbackSurveyDate: string | undefined,
@@ -144,6 +180,18 @@ const uploadSurveysCSV = async (
       continue;
     }
 
+    // ✅ Get project with thresholds
+    const project = await Project.findOne({
+      _id: target.project,
+      company: companyId,
+      isDeleted: false,
+    });
+
+    if (!project) {
+      skipped.push({ name: targetName, reason: "Project not found" });
+      continue;
+    }
+
     const baseReadings = {
       easting: target.baseEasting,
       northing: target.baseNorthing,
@@ -162,11 +210,28 @@ const uploadSurveysCSV = async (
       level: surveyReadings.level - baseReadings.level,
     };
 
-    // ✅ FIX: use CSV date if present, else fallback
-    const surveyDate =
-      (row as any).surveyDate || fallbackSurveyDate || new Date();
+    // ✅ Calculate RAG Status
+    const thresholds = project.thresholds;
+    const ragStatus = {
+      easting: getRAGStatus(
+        movementFromBase.easting,
+        thresholds?.eastingWarning ?? 0.005,
+        thresholds?.eastingAlert ?? 0.008
+      ),
+      northing: getRAGStatus(
+        movementFromBase.northing,
+        thresholds?.northingWarning ?? 0.005,
+        thresholds?.northingAlert ?? 0.008
+      ),
+      level: getRAGStatus(
+        movementFromBase.level,
+        thresholds?.levelWarning ?? 0.005,
+        thresholds?.levelAlert ?? 0.008
+      ),
+    };
 
-    // Check if survey already exists for the same target and surveyDate
+    const surveyDate = (row as any).surveyDate || fallbackSurveyDate || new Date();
+
     const existingSurvey = await SurveyReading.findOne({
       target: target._id,
       surveyDate: new Date(surveyDate),
@@ -178,10 +243,9 @@ const uploadSurveysCSV = async (
         name: targetName,
         reason: "Survey already exists for this target and date",
       });
-      continue; // Skip if survey already exists
+      continue;
     }
 
-    // Create the new SurveyReading if no duplicate found
     const survey = await SurveyReading.create({
       project: target.project,
       section: target.section,
@@ -191,6 +255,7 @@ const uploadSurveysCSV = async (
       baseReadings,
       surveyReadings,
       movementFromBase,
+      ragStatus, // ✅ Save RAG status
       createdBy: new mongoose.Types.ObjectId(userId),
       isDeleted: false,
     });
@@ -206,7 +271,9 @@ const uploadSurveysCSV = async (
     skipped,
   };
 };
-// ── list survery ─────────────────────
+
+
+// ── list survey ─────────────────────
 const listSurveyReadings = async (userId: string) => {
   const user = await User.findById(userId);
 
@@ -226,7 +293,7 @@ const listSurveyReadings = async (userId: string) => {
     .sort({ createdAt: -1 });
 };
 
-// ── GET SINGLE survery ─────────────────────
+// ── GET SINGLE survey ─────────────────────
 const getSurveyReadingById = async (surveyId: string) => {
 
   const data = await SurveyReading.findById(surveyId)
@@ -239,7 +306,7 @@ const getSurveyReadingById = async (surveyId: string) => {
   return data;
 };
 
-// ── get survery ReadingsByUser  ─────────────────────
+// ── get survey ReadingsByUser  ─────────────────────
 export const getSurveyReadingsByUser = async (userId: string) => {
   const surveyReadings = await SurveyReading.find({
     createdBy: userId, // Fetch only the survey readings created by the logged-in user
@@ -256,7 +323,7 @@ export const getSurveyReadingsByUser = async (userId: string) => {
 
   return surveyReadings;
 };
-// ── update survery ─────────────────────
+// ── update survey ─────────────────────
 const updateSurveyReading = async (id: string, payload: IUpdateSurveyReadingPayload) => {
   const survey = await SurveyReading.findById(id);
 
@@ -276,7 +343,7 @@ const updateSurveyReading = async (id: string, payload: IUpdateSurveyReadingPayl
   return updated;
 };
 
-// ── delete survery ─────────────────────
+// ── delete survey ─────────────────────
 const deleteSurveyReading = async (id: string) => {
   const survey = await SurveyReading.findById(id);
 
@@ -287,7 +354,7 @@ const deleteSurveyReading = async (id: string) => {
   });
 };
 
-// ── Get Table survery ─────────────────────
+// ── Get Table survey ─────────────────────
 const getSurveyTable = async (projectId: string) => {
 
   const surveys = await SurveyReading.find({ project: projectId, isDeleted: false })
@@ -299,7 +366,7 @@ const getSurveyTable = async (projectId: string) => {
 
   return surveys;
 };
-// ── Get Table survery ─────────────────────
+// ── Get Table survey ─────────────────────
 const copySurveyReading = async (surveyId: string) => {
   // Fetch the original survey reading by ID
   const originalSurvey = await SurveyReading.findById(surveyId)

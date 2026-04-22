@@ -22,7 +22,7 @@ const userId=(req.user as {userId:string}).userId
 
 
 
-// ── list survery ─────────────────────
+// ── list survey ─────────────────────
 const listSurveyReadings = catchAsync(async (req: Request, res: Response) => {
   const userId=(req.user as {userId:string}).userId
   const result = await surveyServices.listSurveyReadings(userId);
@@ -35,7 +35,7 @@ const listSurveyReadings = catchAsync(async (req: Request, res: Response) => {
 
   });
 });
-// ── GET SINGLE survery ─────────────────────
+// ── GET SINGLE survey ─────────────────────
 const getSurveyReadingById = catchAsync(
   async (req: Request, res: Response) => {
   const surveyId = req.params.id as string;  // Get projectId from request parameters
@@ -50,7 +50,7 @@ const getSurveyReadingById = catchAsync(
     });
   },
 );
-// ── update survery ─────────────────────
+// ── update survey ─────────────────────
 const updateSurveyReading = catchAsync(async (req: Request, res: Response) => {
   const surveyId = req.params.id as string; 
   const result = await surveyServices.updateSurveyReading(
@@ -66,7 +66,7 @@ surveyId, req.body
 });
 
 
-// ── upload survery ─────────────────────
+// ── upload survey ─────────────────────
 const uploadSurveysCSV = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
 
@@ -121,12 +121,10 @@ const copySurveyReading = catchAsync(async (req: Request, res: Response) => {
 });
 
 
-// ── delete survery ─────────────────────
+// ── delete survey ─────────────────────
 const deleteSurveyReading = catchAsync(async (req: Request, res: Response) => {
-  const userId=(req.user as {userId:string}).userId
-  const result = await surveyServices.deleteSurveyReading(
-userId
-  );
+  const surveyId = req.params.id as string;
+  const result = await surveyServices.deleteSurveyReading(surveyId);
 
   sendResponse(res, {
     success: true,
@@ -135,7 +133,7 @@ userId
     data: result,
   });
 });
-// ── Get Table survery ─────────────────────
+// ── Get Table survey ─────────────────────
 const getSurveyTable = catchAsync(async (req: Request, res: Response) => {
   const projectId = req.params.projectId as string;  // Get projectId from request parameters
   const result = await surveyServices.getSurveyTable(projectId);  // Pass projectId instead of userId

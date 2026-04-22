@@ -49,7 +49,7 @@ const myProjectSections = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// ── singel section  ─────────────────────
+// ── single section  ─────────────────────
 const getSection = catchAsync(async (req: Request, res: Response) => {
   const result = await sectionService.getSection(req.params.id as string);
 

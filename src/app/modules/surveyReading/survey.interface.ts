@@ -1,7 +1,5 @@
 import type mongoose from "mongoose";
 
-
-
 export interface ISurveyReading {
   project: mongoose.Types.ObjectId;
   section: mongoose.Types.ObjectId;
@@ -15,13 +13,18 @@ export interface ISurveyReading {
   };
   surveyReadings: {
     easting: number;
-    northing: number
+    northing: number;
     level: number;
   };
   movementFromBase: {
     easting: number;
     northing: number;
     level: number;
+  };
+  ragStatus: {
+    easting: "green" | "amber" | "red";
+    northing: "green" | "amber" | "red";
+    level: "green" | "amber" | "red";
   };
   createdBy: mongoose.Types.ObjectId;
   isDeleted: boolean;
@@ -31,8 +34,8 @@ export interface ISurveyReading {
 
 export interface ICreateSurveyReadingPayload {
   target: string;
-  section: string;   
-  project: string;   
+  section: string;
+  project: string;
   surveyDate: string | Date;
   easting: number;
   northing: number;

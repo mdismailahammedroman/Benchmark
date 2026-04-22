@@ -25,6 +25,11 @@ const surveySchema = new Schema<ISurveyReading>(
       northing: { type: Number, required: true },
       level: { type: Number, required: true },
     },
+      ragStatus: {
+      easting: { type: String, enum: ['green', 'amber', 'red'], required: true },
+      northing: { type: String, enum: ['green', 'amber', 'red'], required: true },
+      level: { type: String, enum: ['green', 'amber', 'red'], required: true },
+    },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     isDeleted: { type: Boolean, default: false },
   },

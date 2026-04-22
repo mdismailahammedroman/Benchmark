@@ -28,11 +28,12 @@ const createProjectIntoDB = async (
   }
 
   // Check for duplicate project name within the same company
-  const duplicate = await Project.findOne({
-    name: payload.name,
-    company: user.currentCompany,
-    isDeleted: false,
-  });
+const companyId = user.currentCompany._id || user.currentCompany;
+const duplicate = await Project.findOne({
+  name: payload.name,
+  company: companyId,
+  isDeleted: false,
+});
 
   if (duplicate) {
     throw new AppError(

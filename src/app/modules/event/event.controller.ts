@@ -53,7 +53,7 @@ const deleteEvent = catchAsync(async (req: Request, res: Response) => {
 });
 
 // Get All Events
-const getAllEvents = catchAsync(async (req: Request, res: Response) => {
+const getAllEvents = catchAsync(async (_req: Request, res: Response) => {
   const result = await eventServices.getAllEvents();
   sendResponse(res, {
     success: true,

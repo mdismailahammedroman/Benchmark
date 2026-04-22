@@ -22,7 +22,7 @@ router.get(
   checkAuth(userRole.USER),
   sectionController.myProjectSections,
 );
-// ── singel section
+// ── single section
 router.get(
   "/:id",
   checkAuth(userRole.USER, userRole.ADMIN),

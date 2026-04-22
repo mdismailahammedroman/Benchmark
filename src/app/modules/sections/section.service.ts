@@ -108,7 +108,7 @@ const myProjectSections = async (
   return sections;
 };
 
-// ── singel section  ─────────────────────
+// ── single section  ─────────────────────
 const getSection = async (id: string) => {
   const sec = await Section.findById(id);
   if (!sec) throw new AppError(404, "Section not found");
