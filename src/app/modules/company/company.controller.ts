@@ -19,7 +19,7 @@ const createCompany = catchAsync(async (req: Request, res: Response) => {
 });
 
 // ── selectCompany ────────────────────────────────────────────────────
-const selectCompany = catchAsync(async (req, res) => {
+const selectCompany = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
   const companyId = req.params.id as string;
 
@@ -32,7 +32,20 @@ const selectCompany = catchAsync(async (req, res) => {
     data: result,
   });
 });
+// getSelectedCompany────────────────────────────────────────────────────
+const getSelectedCompany=catchAsync(async(req: Request, res: Response)=>{
+    
+    const userId = (req.user as { userId: string }).userId;
+  const result = await companyServices.getSelectedCompany(userId);
 
+
+    sendResponse(res, {
+    success: true,
+    statusCode: 200,
+    message: "Company fetched successfully",
+    data: result,
+  });
+})
 
 const getAllCompanies = catchAsync(async (_req: Request, res: Response) => {
   const result = await companyServices.getAllCompanies();
@@ -121,6 +134,7 @@ export const companyController = {
   getAllCompanies,
   getSingleCompany,
   selectCompany,
+  getSelectedCompany,
 removeCompanyFromUser,
   updateCompany,
   toggleCompanyStatus,

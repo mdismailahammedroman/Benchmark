@@ -114,6 +114,21 @@ const selectCompany = async (userId: string, companyId: string) => {
   return user;  // Return the updated user object
 };
 
+
+// ── get secelcted Company ──────────────────────────────────
+const getSelectedCompany = async (userId: string) => {
+  const user = await User.findById(userId).populate('currentCompany');  // Populate currentCompany with full company details
+
+  if (!user) {
+    throw new AppError(404, "User not found");
+  }
+
+  if (!user.currentCompany) {
+    throw new AppError(404, "User has no selected company");
+  }
+
+  return user.currentCompany;  // Return the full company object
+}; 
 // ── Remove Company From User ──────────────────────────────────
 const removeCompanyFromUser = async (
   userId: string,
@@ -158,6 +173,7 @@ const deleteCompanyPermanently = async (id: string) => {
 
 export const companyServices = {
   createCompany,
+  getSelectedCompany,
   getAllCompanies,
   getSingleCompany,
   updateCompany,
