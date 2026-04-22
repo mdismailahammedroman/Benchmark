@@ -93,42 +93,25 @@ const toggleCompanyStatus = async (id: string, userId: string) => {
 
 // ── selectCompany ────────────────────────────────────────────────────
 const selectCompany = async (userId: string, companyId: string) => {
-  const user = await User.findById(userId);  // Find the user by their ID
+  if (!mongoose.isValidObjectId(companyId)) {
+    throw new AppError(400, "Invalid company ID");
+  }
 
+  const user = await User.findById(userId);
   if (!user) throw new AppError(404, "User not found");
 
-  // Check if the user is already part of the company
   const isMember = user.activeCompanies.some((id) => id.equals(companyId));
 
   if (!isMember) {
-    // If the company is not already in the user's active companies, add it
     user.activeCompanies.push(new mongoose.Types.ObjectId(companyId));
   }
-
-  // Set the selected company as the current active company
   user.currentCompany = new mongoose.Types.ObjectId(companyId);
 
-  // Save the updated user data
   await user.save();
 
-  return user;  // Return the updated user object
+  return user;
 };
 
-
-// ── get secelcted Company ──────────────────────────────────
-const getSelectedCompany = async (userId: string) => {
-  const user = await User.findById(userId).populate('currentCompany');  // Populate currentCompany with full company details
-
-  if (!user) {
-    throw new AppError(404, "User not found");
-  }
-
-  if (!user.currentCompany) {
-    throw new AppError(404, "User has no selected company");
-  }
-
-  return user.currentCompany;  // Return the full company object
-}; 
 // ── Remove Company From User ──────────────────────────────────
 const removeCompanyFromUser = async (
   userId: string,
@@ -151,15 +134,22 @@ const removeCompanyFromUser = async (
 };
 
 // ── Delete Company (with cleanup) ─────────────────────────────
-const deleteCompanyPermanently = async (id: string) => {
+const deleteCompanyPermanently = async (id: string, userId: string, userRole: string) => {
   if (!mongoose.isValidObjectId(id)) {
     throw new AppError(400, "Invalid company ID");
   }
 
-  const company = await Company.findByIdAndDelete(id);
+  const company = await Company.findById(id);
   if (!company) throw new AppError(404, "Company not found");
 
-  // ✅ cleanup users
+  // ✅ Check authorization
+  if (userRole !== "admin" && company.createdBy.toString() !== userId) {
+    throw new AppError(403, "Not authorized to delete this company");
+  }
+
+  const deletedCompany = await Company.findByIdAndDelete(id);
+
+  // Cleanup users
   await User.updateMany(
     { activeCompanies: id },
     {
@@ -168,12 +158,11 @@ const deleteCompanyPermanently = async (id: string) => {
     },
   );
 
-  return company;
+  return deletedCompany;
 };
 
 export const companyServices = {
   createCompany,
-  getSelectedCompany,
   getAllCompanies,
   getSingleCompany,
   updateCompany,

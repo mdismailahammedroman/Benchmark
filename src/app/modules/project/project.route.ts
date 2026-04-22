@@ -1,3 +1,4 @@
+// modules/project/project.routes.ts
 import express from "express";
 import { zodValidateRequest } from "../../middleware/validateRequest";
 import { projectCreateValidation } from "./project.validation";
@@ -15,19 +16,16 @@ router.post(
   projectControllers.createProject,
 );
 
-// ── Project CRUD ─────────────────────
 router.get(
   "/my-project",
   checkAuth(userRole.USER, userRole.ADMIN),
   projectControllers.myProject,
 );
-// ── listProjects ─────────────────────
+
 router.get("/", checkAuth(userRole.ADMIN), projectControllers.listProjects);
 
-// ──Projects with id for admin ─────────────────────
-router.get("/:id", checkAuth(userRole.ADMIN), projectControllers.getProject);
-
-// ── Update Project ────────────────────────────
+// ✅ Fixed: User and Admin both can view project
+router.get("/:id", checkAuth(userRole.USER, userRole.ADMIN), projectControllers.getProject);
 
 router.patch(
   "/:id",
@@ -35,20 +33,38 @@ router.patch(
   projectControllers.updateProject,
 );
 
-// ── Update Project ────────────────────────────
-
 router.patch(
   "/:id/additional-info",
   checkAuth(userRole.USER, userRole.ADMIN),
   projectControllers.updateAdditionalInfo,
 );
 
-// ── Delete Project  ─────────────────────
+router.delete("/:id", checkAuth(userRole.ADMIN), projectControllers.deleteProject);
 
-router.delete(
-  "/:id",
-  checkAuth(userRole.ADMIN),
-  projectControllers.deleteProject,
+// ── Project Overview & Summary ─────────────────────
+router.get(
+  "/:id/overview",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  projectControllers.getProjectOverview,
+);
+
+router.get(
+  "/:id/summary",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  projectControllers.getProjectSummary,
+);
+
+// ── Archive / Reinstate ─────────────────────
+router.patch(
+  "/:id/archive",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  projectControllers.archiveProject,
+);
+
+router.patch(
+  "/:id/reinstate",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  projectControllers.reinstateProject,
 );
 
 export const projectRouter = router;

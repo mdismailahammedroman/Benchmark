@@ -32,8 +32,14 @@ const surveySchema = new Schema<ISurveyReading>(
     },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     isDeleted: { type: Boolean, default: false },
+
+
   },
   { timestamps: true }
 );
+
+
+
+
 
 export const SurveyReading = mongoose.model<ISurveyReading>('SurveyReading', surveySchema);

@@ -22,7 +22,7 @@ export interface IProject {
 
   thresholds: IThresholds;
   additionalInfo?: string;
-
+  address?: string;
   owner: Types.ObjectId;
   company: Types.ObjectId;
 

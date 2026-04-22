@@ -13,6 +13,8 @@ const targetSchema = new Schema<ITarget>(
     baseLevel:      { type: Number, default: null },
     hasBaseReading: { type: Boolean, default: false },
     isDeleted:      { type: Boolean, default: false },
+    firstSurveyedDate: { type: Date, default: null },  // Add this line
+    lastSurveyedDate: { type: Date, default: null },   // Add this line
   },
   { timestamps: true },
 );

@@ -1,3 +1,4 @@
+import  Date  from "mongoose";
 import type mongoose from "mongoose";
 
 export interface ISurveyReading {
@@ -26,6 +27,7 @@ export interface ISurveyReading {
     northing: "green" | "amber" | "red";
     level: "green" | "amber" | "red";
   };
+
   createdBy: mongoose.Types.ObjectId;
   isDeleted: boolean;
   createdAt: Date;

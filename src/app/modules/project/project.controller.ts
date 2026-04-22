@@ -1,15 +1,13 @@
+// modules/project/project.controller.ts
 import type { Request, Response } from "express";
-import { catchAsync } from "../../utils/catchAsync"; // ✅ wrapped in catchAsync
+import { catchAsync } from "../../utils/catchAsync";
 import { StatusCodes } from "http-status-codes";
 import { projectServices } from "./project.service";
 import { sendResponse } from "../../utils/sendResponse";
 
-// ── createProject ─────────────────────────────
 const createProject = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
-
   const result = await projectServices.createProjectIntoDB(userId, req.body);
-
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.CREATED,
@@ -18,12 +16,9 @@ const createProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// ── myProject ─────────────────────────────
 const myProject = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
-
   const result = await projectServices.myProject(userId);
-
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
@@ -31,7 +26,6 @@ const myProject = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
-// ── listProjects ─────────────────────────────
 
 const listProjects = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
@@ -45,10 +39,10 @@ const listProjects = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// ── Get ──────────────────────────────
 const getProject = catchAsync(async (req: Request, res: Response) => {
-  const result = await projectServices.getProject(req.params.id as string);
-
+  const userId = (req.user as { userId: string }).userId;
+  const userRole = (req.user as { role: string }).role;
+  const result = await projectServices.getProject(req.params.id as string, userId, userRole);
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
@@ -57,13 +51,8 @@ const getProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// ── Update Project ────────────────────────────
 const updateProject = catchAsync(async (req: Request, res: Response) => {
-  const result = await projectServices.updateProject(
-    req.params.id as string,
-    req.body,
-  );
-
+  const result = await projectServices.updateProject(req.params.id as string, req.body);
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
@@ -72,13 +61,8 @@ const updateProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// ── Additional Info ───────────────────
 const updateAdditionalInfo = catchAsync(async (req: Request, res: Response) => {
-  const result = await projectServices.updateAdditionalInfo(
-    req.params.id as string,
-    req.body.additionalInfo,
-  );
-
+  const result = await projectServices.updateAdditionalInfo(req.params.id as string, req.body.additionalInfo);
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
@@ -86,14 +70,55 @@ const updateAdditionalInfo = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
-// ── Delete Project (soft) ─────────────────────
+
 const deleteProject = catchAsync(async (req: Request, res: Response) => {
   const result = await projectServices.deleteProject(req.params.id as string);
-
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: "Project deleted successfully",
+    data: result,
+  });
+});
+
+const getProjectOverview = catchAsync(async (req: Request, res: Response) => {
+  const result = await projectServices.getProjectOverview(req.params.id as string);
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Project overview fetched",
+    data: result,
+  });
+});
+
+const getProjectSummary = catchAsync(async (req: Request, res: Response) => {
+  const result = await projectServices.getProjectSummary(req.params.id as string);
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Project summary fetched",
+    data: result,
+  });
+});
+
+const archiveProject = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as { userId: string }).userId;
+  const result = await projectServices.archiveProject(req.params.id as string, userId);
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Project archived successfully",
+    data: result,
+  });
+});
+
+const reinstateProject = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as { userId: string }).userId;
+  const result = await projectServices.reinstateProject(req.params.id as string, userId);
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Project reinstated successfully",
     data: result,
   });
 });
@@ -106,11 +131,8 @@ export const projectControllers = {
   updateProject,
   updateAdditionalInfo,
   deleteProject,
-
-  // archiveProject,
-  // reinstateProject,
-  // uploadDrawings,
-  // deleteDrawing,
+  getProjectOverview,
+  getProjectSummary,
+  archiveProject,
+  reinstateProject,
 };
-
-// getProjectSummary, after Finished project then implement this

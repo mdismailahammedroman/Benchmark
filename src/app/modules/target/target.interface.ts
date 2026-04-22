@@ -16,4 +16,6 @@ export interface ITarget  {
   isDeleted:      boolean;
   createdAt:      Date;
   updatedAt:      Date;
+  firstSurveyedDate?: Date;  // Add this line
+  lastSurveyedDate?: Date;   // Add this line
 }
