@@ -1,12 +1,13 @@
+// helpers/csvUploadHelpers.ts
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "./AppError";
 
-interface CSVRow {
+export interface CSVRow {
   name: string;
   easting: number;
   northing: number;
   level: number;
-  surveyDate: string;  // Add this field for surveyDate
+  surveyDate?: string;
 }
 
 export const parseCSVRows = (csv: string): CSVRow[] => {
@@ -22,16 +23,18 @@ export const parseCSVRows = (csv: string): CSVRow[] => {
     .toLowerCase()
     .split(",")
     .map((h) => h.trim());
-  const nameIdx = header.indexOf("name");
-  const eastingIdx = header.indexOf("easting");
-  const northingIdx = header.indexOf("northing");
-  const levelIdx = header.indexOf("level");
-  const surveyDateIdx = header.indexOf("surveydate");  // Check for surveyDate column
   
-  if ([surveyDateIdx, nameIdx, eastingIdx, northingIdx, levelIdx].includes(-1)) {
+  // Flexible column mapping
+  const nameIdx = header.findIndex(h => h === 'name' || h === 'target' || h === 'targetname');
+  const eastingIdx = header.findIndex(h => h === 'easting' || h === 'e' || h === 'x');
+  const northingIdx = header.findIndex(h => h === 'northing' || h === 'n' || h === 'y');
+  const levelIdx = header.findIndex(h => h === 'level' || h === 'z' || h === 'elevation');
+  const surveyDateIdx = header.findIndex(h => h === 'surveydate' || h === 'date');
+  
+  if (nameIdx === -1 || eastingIdx === -1 || northingIdx === -1 || levelIdx === -1) {
     throw new AppError(
       StatusCodes.BAD_REQUEST,
-      "CSV must have columns: name, easting, northing, level, surveyDate",
+      "CSV must have columns: name, easting, northing, level (surveyDate optional)",
     );
   }
 
@@ -44,7 +47,6 @@ export const parseCSVRows = (csv: string): CSVRow[] => {
     const easting = parseFloat(cols[eastingIdx] ?? "");
     const northing = parseFloat(cols[northingIdx] ?? "");
     const level = parseFloat(cols[levelIdx] ?? "");
-    const surveyDate = cols[surveyDateIdx] ?? "";  // Capture surveyDate value
 
     if (isNaN(easting) || isNaN(northing) || isNaN(level)) {
       throw new AppError(
@@ -53,7 +55,12 @@ export const parseCSVRows = (csv: string): CSVRow[] => {
       );
     }
 
-    rows.push({ name, easting, northing, level, surveyDate });  // Store surveyDate
+    const row: CSVRow = { name, easting, northing, level };
+    if (surveyDateIdx !== -1 && cols[surveyDateIdx]) {
+      row.surveyDate = cols[surveyDateIdx];
+    }
+    
+    rows.push(row);
   }
 
   return rows;

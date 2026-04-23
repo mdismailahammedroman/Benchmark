@@ -1,3 +1,4 @@
+// modules/surveyReading/survey.controller.ts
 import type { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { catchAsync } from "../../utils/catchAsync";
@@ -5,11 +6,9 @@ import { sendResponse } from "../../utils/sendResponse";
 import { surveyServices } from "./survey.service";
 import { extractCSV } from "../target/target.controller";
 
-
-
-// ──  createSurvey ─────────────────────
+// ── createSurveyReading ─────────────────────
 const createSurveyReading = catchAsync(async (req: Request, res: Response) => {
-const userId=(req.user as {userId:string}).userId
+  const userId = (req.user as { userId: string }).userId;
   const result = await surveyServices.createSurveyReading(userId, req.body);
 
   sendResponse(res, {
@@ -20,66 +19,13 @@ const userId=(req.user as {userId:string}).userId
   });
 });
 
-
-
-// ── list survey ─────────────────────
-const listSurveyReadings = catchAsync(async (req: Request, res: Response) => {
-  const userId=(req.user as {userId:string}).userId
-  const result = await surveyServices.listSurveyReadings(userId);
-
-  sendResponse(res, {
-    success: true,
-    statusCode: StatusCodes.OK,
-    message: "Survey readings fetched successfully",
-    data: result,
-
-  });
-});
-// ── GET SINGLE survey ─────────────────────
-const getSurveyReadingById = catchAsync(
-  async (req: Request, res: Response) => {
-  const surveyId = req.params.id as string;  // Get projectId from request parameters
-    console.log("Fetching Survey ID: ", surveyId);
-  const result = await surveyServices.getSurveyReadingById(surveyId);
-
-    sendResponse(res, {
-      success: true,
-      statusCode: StatusCodes.OK,
-      message: "Survey reading fetched successfully",
-      data: result,
-    });
-  },
-);
-// ── update survey ─────────────────────
-const updateSurveyReading = catchAsync(async (req: Request, res: Response) => {
-  const surveyId = req.params.id as string; 
-  const result = await surveyServices.updateSurveyReading(
-surveyId, req.body
-  );
-
-  sendResponse(res, {
-    success: true,
-    statusCode: StatusCodes.OK,
-    message: "Survey reading updated successfully",
-    data: result,
-  });
-});
-
-
-// ── upload survey ─────────────────────
+// ── uploadSurveysCSV ─────────────────────
 const uploadSurveysCSV = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
-
   const csvContent = await extractCSV(req);
-
-  // optional fallback if not in CSV
   const surveyDate = req.body?.surveyDate;
 
-  const result = await surveyServices.uploadSurveysCSV(
-    userId,
-    surveyDate,
-    csvContent,
-  );
+  const result = await surveyServices.uploadSurveysCSV(userId, surveyDate, csvContent);
 
   sendResponse(res, {
     success: true,
@@ -89,13 +35,10 @@ const uploadSurveysCSV = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-
-// ── Get Survey List for Logged-in User ─────────────────────
-const getSurveyReadingsByUser = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as { userId: string }).userId; // Logged-in user ID
-  
-  // Fetch survey readings of the logged-in user
-  const result = await surveyServices.getSurveyReadingsByUser(userId);
+// ── listSurveyReadings ─────────────────────
+const listSurveyReadings = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as { userId: string }).userId;
+  const result = await surveyServices.listSurveyReadings(userId);
 
   sendResponse(res, {
     success: true,
@@ -105,11 +48,48 @@ const getSurveyReadingsByUser = catchAsync(async (req: Request, res: Response) =
   });
 });
 
+// ── getSurveyReadingById ─────────────────────
+const getSurveyReadingById = catchAsync(async (req: Request, res: Response) => {
+  const surveyId = req.params.id as string;
+  const result = await surveyServices.getSurveyReadingById(surveyId);
 
-// ── Copy Survey Reading ─────────────────────
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Survey reading fetched successfully",
+    data: result,
+  });
+});
+
+// ── getSurveyReadingsByUser ─────────────────────
+const getSurveyReadingsByUser = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as { userId: string }).userId;
+  const result = await surveyServices.getSurveyReadingsByUser(userId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "User survey readings fetched successfully",
+    data: result,
+  });
+});
+
+// ── updateSurveyReading ─────────────────────
+const updateSurveyReading = catchAsync(async (req: Request, res: Response) => {
+  const surveyId = req.params.id as string;
+  const result = await surveyServices.updateSurveyReading(surveyId, req.body);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Survey reading updated successfully",
+    data: result,
+  });
+});
+
+// ── copySurveyReading ─────────────────────
 const copySurveyReading = catchAsync(async (req: Request, res: Response) => {
-  const surveyId = req.params.id as string; // Get the surveyId from request params
-
+  const surveyId = req.params.id as string;
   const result = await surveyServices.copySurveyReading(surveyId);
 
   sendResponse(res, {
@@ -120,8 +100,7 @@ const copySurveyReading = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-
-// ── delete survey ─────────────────────
+// ── deleteSurveyReading ─────────────────────
 const deleteSurveyReading = catchAsync(async (req: Request, res: Response) => {
   const surveyId = req.params.id as string;
   const result = await surveyServices.deleteSurveyReading(surveyId);
@@ -133,10 +112,11 @@ const deleteSurveyReading = catchAsync(async (req: Request, res: Response) => {
     data: result,
   });
 });
-// ── Get Table survey ─────────────────────
+
+// ── getSurveyTable ─────────────────────
 const getSurveyTable = catchAsync(async (req: Request, res: Response) => {
-  const projectId = req.params.projectId as string;  // Get projectId from request parameters
-  const result = await surveyServices.getSurveyTable(projectId);  // Pass projectId instead of userId
+  const projectId = req.params.projectId as string;
+  const result = await surveyServices.getSurveyTable(projectId);
 
   sendResponse(res, {
     success: true,
@@ -146,14 +126,28 @@ const getSurveyTable = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── getProjectSurveyStats ─────────────────────
+const getProjectSurveyStats = catchAsync(async (req: Request, res: Response) => {
+  const projectId = req.params.projectId as string;
+  const result = await surveyServices.getProjectSurveyStats(projectId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Project survey statistics fetched successfully",
+    data: result,
+  });
+});
+
 export const surveyControllers = {
   createSurveyReading,
   uploadSurveysCSV,
   listSurveyReadings,
   getSurveyReadingById,
-  updateSurveyReading,
   getSurveyReadingsByUser,
+  updateSurveyReading,
   copySurveyReading,
   deleteSurveyReading,
   getSurveyTable,
+  getProjectSurveyStats,
 };

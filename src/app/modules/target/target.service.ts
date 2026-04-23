@@ -1,63 +1,83 @@
+// modules/target/target.service.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { AppError } from "../../helpers/AppError";
 import { StatusCodes } from "http-status-codes";
 import { User } from "../user/user.model";
-import type { ITarget } from "./target.interface";
+import type { ICreateTargetInput, IUpdateTargetInput, ISetBaseReadingInput } from "./target.interface";
 import { Section } from "../sections/section.model";
 import { Target } from "./target.model";
 import { QueryBuilder } from "../../utils/queryBuilder";
 import { buildPaginationMeta, getPagination } from "../../utils/pagination";
-import { Project } from "../project/project.model";
+import { SurveyReading } from "../surveyReading/survey.model";
 import { escapeRegex, parseCSVRows } from "../../helpers/csvUploadHelpers";
+import { Project } from "../project/project.model";
 
-// ── create target  ─────────────────────
-const createTarget = async (userId: string, payload: ITarget) => {
+// ── create target ─────────────────────
+const createTarget = async (userId: string, payload: ICreateTargetInput) => {
+  // 1. User check
   const user = await User.findById(userId);
-
   if (!user || !user.currentCompany) {
     throw new AppError(StatusCodes.BAD_REQUEST, "Select company first");
   }
 
-  // ✅ Check if section exists
+  // 2. Section check
   const section = await Section.findById(payload.section);
   if (!section) {
     throw new AppError(StatusCodes.NOT_FOUND, "Section not found");
   }
 
-  // ✅ Check if project exists
-  const project = await Project.findById(payload.project);
-  if (!project) {
-    throw new AppError(StatusCodes.NOT_FOUND, "Project not found");
-  }
-
-  // ✅ Check if section's company matches the user's company
+  // 3. Authorization check
   if (!section.company.equals(user.currentCompany)) {
     throw new AppError(StatusCodes.FORBIDDEN, "Unauthorized section");
   }
 
-  // ✅ Check if the project and section belong to the same company
-  if (!project.company.equals(section.company)) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Project and section are not from the same company");
+  // 4. Get project from section
+  const project = await Project.findById(section.project);
+  if (!project) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Project not found");
   }
 
-  // ✅ Check if project and section are related
-  if (!section.project.equals(project._id)) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Section does not belong to the specified project");
+  // 5. ✅ Check duplicate target name in SAME PROJECT (not just section)
+  const existingTarget = await Target.findOne({
+    name: { $regex: new RegExp(`^${payload.name}$`, 'i') }, // case-insensitive
+    project: project._id,
+    isDeleted: false,
+  });
+
+  if (existingTarget) {
+    throw new AppError(
+      StatusCodes.CONFLICT, 
+      `Target name "${payload.name}" already exists in this project. Please use a different name.`
+    );
   }
 
-  // ✅ Auto order for the new target
-  const lastTarget = await Target.findOne({ section: payload.section }).sort("-order");
+  // 6. Auto order calculation for section
+  const lastTarget = await Target.findOne({ 
+    section: payload.section, 
+    isDeleted: false 
+  }).sort("-order");
+  
   const order = lastTarget ? lastTarget.order + 1 : 1;
 
+  // 7. Create target
   const target = await Target.create({
-    ...payload,
+    name: payload.name,
+    project: project._id,
+    section: payload.section,
     company: user.currentCompany,
     order,
+    baseEasting: null,
+    baseNorthing: null,
+    baseLevel: null,
+    hasBaseReading: false,
+    firstSurveyedDate: null,
+    lastSurveyedDate: null,
   });
 
   return target;
 };
-// ── list target  ─────────────────────
+
+// ── list targets ─────────────────────
 const targetList = async (userId: string, queryParams: Record<string, any>) => {
   const user = await User.findById(userId);
 
@@ -65,13 +85,11 @@ const targetList = async (userId: string, queryParams: Record<string, any>) => {
     throw new AppError(StatusCodes.BAD_REQUEST, "Select company first");
   }
 
-  // base query
   const baseQuery = Target.find({
     company: user.currentCompany,
     isDeleted: false,
   });
 
-  // apply QueryBuilder (search/filter/sort/pagination)
   const queryBuilder = new QueryBuilder(baseQuery, queryParams)
     .search(["name"])
     .filter()
@@ -81,7 +99,6 @@ const targetList = async (userId: string, queryParams: Record<string, any>) => {
 
   const targets = await queryBuilder.build();
 
-  // total count (for pagination meta)
   const totalCount = await Target.countDocuments({
     company: user.currentCompany,
     isDeleted: false,
@@ -94,11 +111,34 @@ const targetList = async (userId: string, queryParams: Record<string, any>) => {
 
   const meta = buildPaginationMeta(totalCount, page, limit);
 
-  return {
-    meta,
-    data: targets,
-  };
+  return { meta, data: targets };
 };
+
+// ── get targets by section ─────────────────────
+const getTargetsBySection = async (userId: string, sectionId: string) => {
+  const user = await User.findById(userId);
+  if (!user?.currentCompany) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Select company first");
+  }
+
+  const section = await Section.findById(sectionId);
+  if (!section) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Section not found");
+  }
+
+  if (!section.company.equals(user.currentCompany)) {
+    throw new AppError(StatusCodes.FORBIDDEN, "Unauthorized section");
+  }
+
+  const targets = await Target.find({
+    section: sectionId,
+    company: user.currentCompany,
+    isDeleted: false,
+  }).sort({ order: 1 });
+
+  return targets;
+};
+
 // ── get target by id ─────────────────────
 const getTargetById = async (userId: string, targetId: string) => {
   const user = await User.findById(userId);
@@ -111,7 +151,8 @@ const getTargetById = async (userId: string, targetId: string) => {
     _id: targetId,
     company: user.currentCompany,
     isDeleted: false,
-  });
+  }).populate("project", "name reference")
+    .populate("section", "name");
 
   if (!target) {
     throw new AppError(StatusCodes.NOT_FOUND, "Target not found");
@@ -120,11 +161,11 @@ const getTargetById = async (userId: string, targetId: string) => {
   return target;
 };
 
-// ── update target  ─────────────────────
+// ── update target ─────────────────────
 const updateTarget = async (
   userId: string,
   targetId: string,
-  payload: { name?: string },
+  payload: IUpdateTargetInput,
 ) => {
   const user = await User.findById(userId);
 
@@ -142,15 +183,46 @@ const updateTarget = async (
     throw new AppError(StatusCodes.NOT_FOUND, "Target not found");
   }
 
-  // ✅ only allow name update
   const updateData: Record<string, any> = {};
 
   if (payload.name !== undefined) {
     if (typeof payload.name !== "string") {
       throw new AppError(StatusCodes.BAD_REQUEST, "Name must be string");
     }
-
+    
+    // Check duplicate name in same section
+    const existingTarget = await Target.findOne({
+      name: payload.name.trim(),
+      section: target.section,
+      isDeleted: false,
+      _id: { $ne: targetId },
+    });
+    
+    if (existingTarget) {
+      throw new AppError(StatusCodes.CONFLICT, `Target with name "${payload.name}" already exists in this section`);
+    }
+    
     updateData.name = payload.name.trim();
+  }
+
+  if (payload.section !== undefined) {
+    const newSection = await Section.findById(payload.section);
+    if (!newSection) {
+      throw new AppError(StatusCodes.NOT_FOUND, "New section not found");
+    }
+    
+    if (!newSection.company.equals(user.currentCompany)) {
+      throw new AppError(StatusCodes.FORBIDDEN, "Unauthorized section");
+    }
+    
+    updateData.section = payload.section;
+    
+    // Reorder in new section
+    const lastTarget = await Target.findOne({ 
+      section: payload.section, 
+      isDeleted: false 
+    }).sort("-order");
+    updateData.order = lastTarget ? lastTarget.order + 1 : 1;
   }
 
   const updated = await Target.findByIdAndUpdate(targetId, updateData, {
@@ -161,20 +233,51 @@ const updateTarget = async (
   return updated;
 };
 
-// ── delete target  ─────────────────────
+// ── delete target (with reading check) ─────────────────────
 const deleteTarget = async (userId: string, targetId: string) => {
   const user = await User.findById(userId);
 
   if (!user || !user.currentCompany) {
     throw new AppError(StatusCodes.BAD_REQUEST, "Select company first");
   }
-  await Target.findByIdAndDelete(targetId);
+
+  const target = await Target.findOne({
+    _id: targetId,
+    company: user.currentCompany,
+    isDeleted: false,
+  });
+
+  if (!target) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Target not found");
+  }
+
+  // ✅ Check if target has survey readings
+  const readingCount = await SurveyReading.countDocuments({
+    target: targetId,
+    isDeleted: false,
+  });
+
+  if (readingCount > 0) {
+    throw new AppError(
+      StatusCodes.CONFLICT,
+      `Cannot delete target with ${readingCount} survey reading(s). Delete readings first.`
+    );
+  }
+
+  // ✅ Soft delete
+  await Target.findByIdAndUpdate(targetId, {
+    isDeleted: true,
+    deletedAt: new Date(),
+  });
+
+  return { message: "Target deleted successfully" };
 };
+
 // ── setBaseReading ─────────────────────
 const setBaseReading = async (
   userId: string,
   targetId: string,
-  payload: { easting: number; northing: number; level: number },
+  payload: ISetBaseReadingInput,
 ) => {
   const user = await User.findById(userId);
   if (!user || !user.currentCompany) {
@@ -217,9 +320,25 @@ const setBaseReading = async (
   );
 };
 
+// ── update last surveyed date (called from survey service) ─────────────────────
+const updateLastSurveyedDate = async (targetId: string) => {
+  return Target.findByIdAndUpdate(targetId, {
+    $set: { lastSurveyedDate: new Date() },
+    $setOnInsert: { firstSurveyedDate: new Date() },
+  });
+};
+
+// ── update first surveyed date (called from survey service) ─────────────────────
+const updateFirstSurveyedDate = async (targetId: string) => {
+  const target = await Target.findById(targetId);
+  if (target && !target.firstSurveyedDate) {
+    await Target.findByIdAndUpdate(targetId, {
+      firstSurveyedDate: new Date(),
+    });
+  }
+};
 
 // ── uploadBaseReadingsCSV ─────────────────────
-
 const uploadBaseReadingsCSV = async (
   userId: string,
   _projectId: string,
@@ -234,6 +353,7 @@ const uploadBaseReadingsCSV = async (
 
   const updated: any[] = [];
   const notFound: string[] = [];
+  const skipped: string[] = [];
 
   for (const row of rows) {
     const target = await Target.findOne({
@@ -244,6 +364,11 @@ const uploadBaseReadingsCSV = async (
 
     if (!target) {
       notFound.push(row.name);
+      continue;
+    }
+
+    if (target.hasBaseReading) {
+      skipped.push(row.name);
       continue;
     }
 
@@ -271,8 +396,11 @@ const uploadBaseReadingsCSV = async (
 
   return {
     updatedCount: updated.length,
+    notFoundCount: notFound.length,
+    skippedCount: skipped.length,
     updated,
     notFound,
+    skipped,
   };
 };
 
@@ -300,13 +428,81 @@ const getBaseReadingsTemplate = async (userId: string) => {
   }));
 };
 
+// ── bulk create targets ─────────────────────
+// ── bulk create targets (FIXED) ─────────────────────
+const bulkCreateTargets = async (
+  userId: string,
+  sectionId: string,
+  targetNames: string[]
+) => {
+  const user = await User.findById(userId);
+  if (!user?.currentCompany) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Select company first");
+  }
+
+  const section = await Section.findById(sectionId);
+  if (!section) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Section not found");
+  }
+
+  if (!section.company.equals(user.currentCompany)) {
+    throw new AppError(StatusCodes.FORBIDDEN, "Unauthorized section");
+  }
+
+  // ✅ Get project ID from section
+  const projectId = section.project;
+
+  const createdTargets = [];
+  const existingNames = [];
+
+  for (const targetName of targetNames) {
+    const existing = await Target.findOne({
+      name: targetName,
+      section: sectionId,
+      isDeleted: false,
+    });
+
+    if (existing) {
+      existingNames.push(targetName);
+      continue;
+    }
+
+    const lastTarget = await Target.findOne({ section: sectionId, isDeleted: false }).sort("-order");
+    const order = lastTarget ? lastTarget.order + 1 : 1;
+
+    // ✅ FIXED: Added project field
+    const target = await Target.create({
+      name: targetName,
+      project: projectId,        // ✅ Added project ID
+      section: sectionId,
+      company: user.currentCompany,
+      order,
+      firstSurveyedDate: null,
+      lastSurveyedDate: null,
+    });
+
+    createdTargets.push(target);
+  }
+
+  return {
+    created: createdTargets,
+    existing: existingNames,
+    createdCount: createdTargets.length,
+    existingCount: existingNames.length,
+  };
+};
+
 export const targetServices = {
   createTarget,
   targetList,
+  getTargetsBySection,
   getTargetById,
   updateTarget,
   deleteTarget,
   setBaseReading,
+  updateLastSurveyedDate,
+  updateFirstSurveyedDate,
   uploadBaseReadingsCSV,
   getBaseReadingsTemplate,
+  bulkCreateTargets,
 };

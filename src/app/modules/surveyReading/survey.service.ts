@@ -1,9 +1,9 @@
+// modules/surveyReading/survey.service.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helpers/AppError";
 import { User } from "../user/user.model";
 import type {
-  
   ICreateSurveyReadingPayload,
   IUpdateSurveyReadingPayload,
 } from "./survey.interface";
@@ -14,27 +14,30 @@ import { Target } from "../target/target.model";
 import { escapeRegex, parseCSVRows } from "../../helpers/csvUploadHelpers";
 import mongoose from "mongoose";
 
+type RAGColor = "green" | "amber" | "red";
 
-
-type RAGColor = 'green' | 'amber' | 'red';
-
+// ── getRAGStatus Helper ─────────────────────
 const getRAGStatus = (
-  movement: number, 
-  warningThreshold: number, 
-  alertThreshold: number
+  movement: number,
+  warningThreshold: number,
+  alertThreshold: number,
 ): RAGColor => {
   const absMovement = Math.abs(movement);
-  
+
   if (absMovement >= alertThreshold) {
-    return 'red';
+    return "red";
   }
   if (absMovement >= warningThreshold) {
-    return 'amber';
+    return "amber";
   }
-  return 'green';
+  return "green";
 };
-// ──  createSurvey ─────────────────────
-const createSurveyReading = async (userId: string, payload: ICreateSurveyReadingPayload) => {
+
+// ── createSurveyReading ─────────────────────
+const createSurveyReading = async (
+  userId: string,
+  payload: ICreateSurveyReadingPayload,
+) => {
   const user = await User.findById(userId);
 
   if (!user || !user.currentCompany) {
@@ -66,14 +69,21 @@ const createSurveyReading = async (userId: string, payload: ICreateSurveyReading
     _id: target.project,
     company: companyId,
     isDeleted: false,
-  }).populate('triggerLimits'); // ✅ Populate trigger limits
+  });
 
   if (!project) {
     throw new AppError(StatusCodes.FORBIDDEN, "Unauthorized project");
   }
 
-  if (target.baseEasting == null || target.baseNorthing == null || target.baseLevel == null) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Target base readings missing");
+  if (
+    target.baseEasting == null ||
+    target.baseNorthing == null ||
+    target.baseLevel == null
+  ) {
+    throw new AppError(
+      StatusCodes.BAD_REQUEST,
+      "Target base readings missing. Please set base readings first.",
+    );
   }
 
   const baseReadings = {
@@ -88,14 +98,47 @@ const createSurveyReading = async (userId: string, payload: ICreateSurveyReading
     level: payload.level,
   };
 
-  const movementFromBase = {
+  // Calculate movement in meters
+  const movementFromBaseMeters = {
     easting: surveyReadings.easting - baseReadings.easting,
     northing: surveyReadings.northing - baseReadings.northing,
     level: surveyReadings.level - baseReadings.level,
   };
-  
-  // ✅ Get thresholds from project
-  const thresholds = project.thresholds; // বা project.triggerLimits
+
+  // ✅ Convert to mm for response (and optionally store both)
+  const movementFromBaseMM = {
+    easting: Math.round(movementFromBaseMeters.easting * 1000 * 100) / 100, // 2 decimal places
+    northing: Math.round(movementFromBaseMeters.northing * 1000 * 100) / 100,
+    level: Math.round(movementFromBaseMeters.level * 1000 * 100) / 100,
+  };
+
+  // Get previous reading
+  const previousReading = await SurveyReading.findOne({
+    target: payload.target,
+    isDeleted: false,
+  }).sort({ surveyDate: -1 });
+
+  let movementFromPreviousMeters = { easting: 0, northing: 0, level: 0 };
+  let movementFromPreviousMM = { easting: 0, northing: 0, level: 0 };
+
+  if (previousReading) {
+    movementFromPreviousMeters = {
+      easting: surveyReadings.easting - previousReading.surveyReadings.easting,
+      northing:
+        surveyReadings.northing - previousReading.surveyReadings.northing,
+      level: surveyReadings.level - previousReading.surveyReadings.level,
+    };
+    movementFromPreviousMM = {
+      easting:
+        Math.round(movementFromPreviousMeters.easting * 1000 * 100) / 100,
+      northing:
+        Math.round(movementFromPreviousMeters.northing * 1000 * 100) / 100,
+      level: Math.round(movementFromPreviousMeters.level * 1000 * 100) / 100,
+    };
+  }
+
+  // RAG Status calculation using meters (thresholds are in meters)
+  const thresholds = project.thresholds;
   const warningE = thresholds?.eastingWarning ?? 0.005;
   const warningN = thresholds?.northingWarning ?? 0.005;
   const warningZ = thresholds?.levelWarning ?? 0.005;
@@ -103,13 +146,13 @@ const createSurveyReading = async (userId: string, payload: ICreateSurveyReading
   const alertN = thresholds?.northingAlert ?? 0.008;
   const alertZ = thresholds?.levelAlert ?? 0.008;
 
-  // ✅ Calculate RAG Status for each axis
   const ragStatus = {
-    easting: getRAGStatus(movementFromBase.easting, warningE, alertE),
-    northing: getRAGStatus(movementFromBase.northing, warningN, alertN),
-    level: getRAGStatus(movementFromBase.level, warningZ, alertZ),
+    easting: getRAGStatus(movementFromBaseMeters.easting, warningE, alertE),
+    northing: getRAGStatus(movementFromBaseMeters.northing, warningN, alertN),
+    level: getRAGStatus(movementFromBaseMeters.level, warningZ, alertZ),
   };
-  
+
+  // Check for existing survey
   const existingSurveyReading = await SurveyReading.findOne({
     target: payload.target,
     surveyDate: payload.surveyDate,
@@ -117,9 +160,13 @@ const createSurveyReading = async (userId: string, payload: ICreateSurveyReading
   });
 
   if (existingSurveyReading) {
-    throw new AppError(StatusCodes.BAD_REQUEST, "Survey reading already exists for the same target and date.");
+    throw new AppError(
+      StatusCodes.BAD_REQUEST,
+      "Survey reading already exists for the same target and date.",
+    );
   }
 
+  // ✅ Store in database with meters (keep original for accuracy)
   const surveyReading = await SurveyReading.create({
     project: project._id,
     section: section._id,
@@ -128,16 +175,47 @@ const createSurveyReading = async (userId: string, payload: ICreateSurveyReading
     surveyDate: payload.surveyDate,
     baseReadings,
     surveyReadings,
-    movementFromBase,
-    ragStatus, // ✅ Save RAG status
+    movementFromBase: movementFromBaseMeters,
+    movementFromPrevious: movementFromPreviousMeters,
+    ragStatus,
     createdBy: userId,
     isDeleted: false,
   });
 
-  return surveyReading;
+  // Update target last surveyed date
+  await Target.findByIdAndUpdate(target._id, {
+    lastSurveyedDate: payload.surveyDate,
+    ...(target.firstSurveyedDate
+      ? {}
+      : { firstSurveyedDate: payload.surveyDate }),
+  });
+
+  // Update project last survey date and count
+  await Project.findByIdAndUpdate(project._id, {
+    lastSurveyedDate: payload.surveyDate,
+    $inc: { surveyCount: 1 },
+  });
+
+  // ✅ Return response with mm values directly in movementFromBase
+  const response = {
+    ...surveyReading.toObject(),
+    movementFromBase: {
+      easting: movementFromBaseMM.easting,
+      northing: movementFromBaseMM.northing,
+      level: movementFromBaseMM.level,
+    },
+    movementFromPrevious: {
+      easting: movementFromPreviousMM.easting,
+      northing: movementFromPreviousMM.northing,
+      level: movementFromPreviousMM.level,
+    },
+  };
+
+  return response;
 };
 
-// ── upload csv survey ─────────────────────
+// ── uploadSurveysCSV ─────────────────────
+// ── uploadSurveysCSV ─────────────────────
 const uploadSurveysCSV = async (
   userId: string,
   fallbackSurveyDate: string | undefined,
@@ -180,7 +258,6 @@ const uploadSurveysCSV = async (
       continue;
     }
 
-    // ✅ Get project with thresholds
     const project = await Project.findOne({
       _id: target.project,
       company: companyId,
@@ -204,33 +281,67 @@ const uploadSurveysCSV = async (
       level: row.level,
     };
 
-    const movementFromBase = {
+    // Calculate movement in meters
+    const movementFromBaseMeters = {
       easting: surveyReadings.easting - baseReadings.easting,
       northing: surveyReadings.northing - baseReadings.northing,
       level: surveyReadings.level - baseReadings.level,
     };
 
-    // ✅ Calculate RAG Status
+    // ✅ Convert to mm
+    const movementFromBaseMM = {
+      easting: Math.round(movementFromBaseMeters.easting * 1000 * 100) / 100,
+      northing: Math.round(movementFromBaseMeters.northing * 1000 * 100) / 100,
+      level: Math.round(movementFromBaseMeters.level * 1000 * 100) / 100,
+    };
+
+    // Get previous reading
+    const previousReading = await SurveyReading.findOne({
+      target: target._id,
+      isDeleted: false,
+    }).sort({ surveyDate: -1 });
+
+    let movementFromPreviousMeters = { easting: 0, northing: 0, level: 0 };
+    let movementFromPreviousMM = { easting: 0, northing: 0, level: 0 };
+
+    if (previousReading) {
+      movementFromPreviousMeters = {
+        easting:
+          surveyReadings.easting - previousReading.surveyReadings.easting,
+        northing:
+          surveyReadings.northing - previousReading.surveyReadings.northing,
+        level: surveyReadings.level - previousReading.surveyReadings.level,
+      };
+      movementFromPreviousMM = {
+        easting:
+          Math.round(movementFromPreviousMeters.easting * 1000 * 100) / 100,
+        northing:
+          Math.round(movementFromPreviousMeters.northing * 1000 * 100) / 100,
+        level: Math.round(movementFromPreviousMeters.level * 1000 * 100) / 100,
+      };
+    }
+
     const thresholds = project.thresholds;
     const ragStatus = {
       easting: getRAGStatus(
-        movementFromBase.easting,
+        movementFromBaseMeters.easting,
         thresholds?.eastingWarning ?? 0.005,
-        thresholds?.eastingAlert ?? 0.008
+        thresholds?.eastingAlert ?? 0.008,
       ),
       northing: getRAGStatus(
-        movementFromBase.northing,
+        movementFromBaseMeters.northing,
         thresholds?.northingWarning ?? 0.005,
-        thresholds?.northingAlert ?? 0.008
+        thresholds?.northingAlert ?? 0.008,
       ),
       level: getRAGStatus(
-        movementFromBase.level,
+        movementFromBaseMeters.level,
         thresholds?.levelWarning ?? 0.005,
-        thresholds?.levelAlert ?? 0.008
+        thresholds?.levelAlert ?? 0.008,
       ),
     };
 
-    const surveyDate = (row as any).surveyDate || fallbackSurveyDate || new Date();
+    const surveyDate =
+      (row as any).surveyDate || fallbackSurveyDate || new Date();
 
     const existingSurvey = await SurveyReading.findOne({
       target: target._id,
@@ -246,6 +357,7 @@ const uploadSurveysCSV = async (
       continue;
     }
 
+    // ✅ Store in database with meters
     const survey = await SurveyReading.create({
       project: target.project,
       section: target.section,
@@ -254,13 +366,29 @@ const uploadSurveysCSV = async (
       surveyDate: new Date(surveyDate),
       baseReadings,
       surveyReadings,
-      movementFromBase,
-      ragStatus, // ✅ Save RAG status
+      movementFromBase: movementFromBaseMeters,
+      movementFromPrevious: movementFromPreviousMeters,
+      ragStatus,
       createdBy: new mongoose.Types.ObjectId(userId),
       isDeleted: false,
     });
 
-    created.push(survey);
+    // ✅ Format response with mm
+    const formattedSurvey = {
+      ...survey.toObject(),
+      movementFromBase: {
+        easting: movementFromBaseMM.easting,
+        northing: movementFromBaseMM.northing,
+        level: movementFromBaseMM.level,
+      },
+      movementFromPrevious: {
+        easting: movementFromPreviousMM.easting,
+        northing: movementFromPreviousMM.northing,
+        level: movementFromPreviousMM.level,
+      },
+    };
+
+    created.push(formattedSurvey);
   }
 
   return {
@@ -271,9 +399,7 @@ const uploadSurveysCSV = async (
     skipped,
   };
 };
-
-
-// ── list survey ─────────────────────
+// ── listSurveyReadings ─────────────────────
 const listSurveyReadings = async (userId: string) => {
   const user = await User.findById(userId);
 
@@ -287,35 +413,34 @@ const listSurveyReadings = async (userId: string) => {
     company: companyId,
     isDeleted: false,
   })
-    .populate("project", "name")
+    .populate("project", "name reference")
     .populate("section", "name")
     .populate("target", "name")
     .sort({ createdAt: -1 });
 };
 
-// ── GET SINGLE survey ─────────────────────
+// ── getSurveyReadingById ─────────────────────
 const getSurveyReadingById = async (surveyId: string) => {
-
   const data = await SurveyReading.findById(surveyId)
-    .populate("project")
-    .populate("section")
-    .populate("target");
+    .populate("project", "name reference thresholds")
+    .populate("section", "name")
+    .populate("target", "name baseEasting baseNorthing baseLevel");
 
   if (!data) throw new AppError(StatusCodes.NOT_FOUND, "Survey not found");
 
   return data;
 };
 
-// ── get survey ReadingsByUser  ─────────────────────
-export const getSurveyReadingsByUser = async (userId: string) => {
+// ── getSurveyReadingsByUser ─────────────────────
+const getSurveyReadingsByUser = async (userId: string) => {
   const surveyReadings = await SurveyReading.find({
-    createdBy: userId, // Fetch only the survey readings created by the logged-in user
+    createdBy: userId,
     isDeleted: false,
   })
-    .populate("project", "name")  // Populating related project data
-    .populate("section", "name")  // Populating related section data
-    .populate("target", "name")   // Populating related target data
-    .sort({ createdAt: -1 }); // Sorting by creation date, most recent first
+    .populate("project", "name")
+    .populate("section", "name")
+    .populate("target", "name")
+    .sort({ createdAt: -1 });
 
   if (!surveyReadings || surveyReadings.length === 0) {
     throw new AppError(StatusCodes.NOT_FOUND, "No survey readings found");
@@ -323,79 +448,169 @@ export const getSurveyReadingsByUser = async (userId: string) => {
 
   return surveyReadings;
 };
-// ── update survey ─────────────────────
-const updateSurveyReading = async (id: string, payload: IUpdateSurveyReadingPayload) => {
+
+// ── updateSurveyReading ─────────────────────
+const updateSurveyReading = async (
+  id: string,
+  payload: IUpdateSurveyReadingPayload,
+) => {
   const survey = await SurveyReading.findById(id);
+  if (!survey) throw new AppError(StatusCodes.NOT_FOUND, "Survey not found");
 
-  if (!survey) throw new AppError(StatusCodes.NOT_FOUND, "Not found");
+  const updateData: any = {};
 
-  const updated = await SurveyReading.findByIdAndUpdate(
-    id,
-    {
-      surveyDate: payload.surveyDate,
-      "surveyReadings.easting": payload.easting,
-      "surveyReadings.northing": payload.northing,
-      "surveyReadings.level": payload.level,
-    },
-    { new: true, runValidators: true },
-  );
+  if (payload.surveyDate) updateData.surveyDate = payload.surveyDate;
+  if (payload.easting !== undefined)
+    updateData["surveyReadings.easting"] = payload.easting;
+  if (payload.northing !== undefined)
+    updateData["surveyReadings.northing"] = payload.northing;
+  if (payload.level !== undefined)
+    updateData["surveyReadings.level"] = payload.level;
+
+  // Recalculate movement if readings changed
+  if (
+    payload.easting !== undefined ||
+    payload.northing !== undefined ||
+    payload.level !== undefined
+  ) {
+    const newEasting = payload.easting ?? survey.surveyReadings.easting;
+    const newNorthing = payload.northing ?? survey.surveyReadings.northing;
+    const newLevel = payload.level ?? survey.surveyReadings.level;
+
+    updateData["movementFromBase.easting"] =
+      newEasting - survey.baseReadings.easting;
+    updateData["movementFromBase.northing"] =
+      newNorthing - survey.baseReadings.northing;
+    updateData["movementFromBase.level"] = newLevel - survey.baseReadings.level;
+  }
+
+  const updated = await SurveyReading.findByIdAndUpdate(id, updateData, {
+    new: true,
+    runValidators: true,
+  });
 
   return updated;
 };
 
-// ── delete survey ─────────────────────
+// ── deleteSurveyReading (soft delete) ─────────────────────
 const deleteSurveyReading = async (id: string) => {
   const survey = await SurveyReading.findById(id);
-
-  if (!survey) throw new AppError(StatusCodes.NOT_FOUND, "Not found");
+  if (!survey) throw new AppError(StatusCodes.NOT_FOUND, "Survey not found");
 
   return SurveyReading.findByIdAndUpdate(id, {
     isDeleted: true,
+    deletedAt: new Date(),
   });
 };
 
-// ── Get Table survey ─────────────────────
+// ── getSurveyTable ─────────────────────
 const getSurveyTable = async (projectId: string) => {
-
-  const surveys = await SurveyReading.find({ project: projectId, isDeleted: false })
-    .populate('project')
-    .populate('section')
+  const surveys = await SurveyReading.find({
+    project: projectId,
+    isDeleted: false,
+  })
+    .populate("project", "name")
+    .populate("section", "name")
     .populate("target", "name")
     .sort({ surveyDate: 1 });
 
-
-  return surveys;
+  // Format response with movements in mm
+  return surveys.map((survey) => ({
+    _id: survey._id,
+    surveyDate: survey.surveyDate,
+    target: survey.target,
+    section: survey.section,
+    project: survey.project,
+    readings: {
+      easting: survey.surveyReadings.easting,
+      northing: survey.surveyReadings.northing,
+      level: survey.surveyReadings.level,
+    },
+    movementFromBase: {
+      easting: survey.movementFromBase.easting,
+      northing: survey.movementFromBase.northing,
+      level: survey.movementFromBase.level,
+      easting_mm: (survey.movementFromBase.easting * 1000).toFixed(2),
+      northing_mm: (survey.movementFromBase.northing * 1000).toFixed(2),
+      level_mm: (survey.movementFromBase.level * 1000).toFixed(2),
+    },
+    movementFromPrevious: survey.movementFromPrevious
+      ? {
+          easting: survey.movementFromPrevious.easting,
+          northing: survey.movementFromPrevious.northing,
+          level: survey.movementFromPrevious.level,
+          easting_mm: (survey.movementFromPrevious.easting * 1000).toFixed(2),
+          northing_mm: (survey.movementFromPrevious.northing * 1000).toFixed(2),
+          level_mm: (survey.movementFromPrevious.level * 1000).toFixed(2),
+        }
+      : null,
+    ragStatus: survey.ragStatus,
+    createdBy: survey.createdBy,
+    createdAt: survey.createdAt,
+  }));
 };
-// ── Get Table survey ─────────────────────
+
+// ── copySurveyReading ─────────────────────
 const copySurveyReading = async (surveyId: string) => {
-  // Fetch the original survey reading by ID
-  const originalSurvey = await SurveyReading.findById(surveyId)
-    .populate("project")
-    .populate("section")
-    .populate("target");
+  const originalSurvey = await SurveyReading.findById(surveyId);
 
   if (!originalSurvey) {
     throw new AppError(StatusCodes.NOT_FOUND, "Survey not found");
   }
 
-  // Create a new survey reading with the same data
-  const newSurvey = new SurveyReading({
+  const newSurvey = await SurveyReading.create({
     project: originalSurvey.project,
     section: originalSurvey.section,
     target: originalSurvey.target,
     company: originalSurvey.company,
-    surveyDate: originalSurvey.surveyDate,
+    surveyDate: new Date(),
     baseReadings: originalSurvey.baseReadings,
     surveyReadings: originalSurvey.surveyReadings,
     movementFromBase: originalSurvey.movementFromBase,
+    ragStatus: originalSurvey.ragStatus,
     createdBy: originalSurvey.createdBy,
-    isDeleted: originalSurvey.isDeleted,
+    isDeleted: false,
   });
 
-  // Save the new survey reading
-  await newSurvey.save();
-
   return newSurvey;
+};
+
+// ── getProjectSurveyStats ─────────────────────
+const getProjectSurveyStats = async (projectId: string) => {
+  const stats = await SurveyReading.aggregate([
+    {
+      $match: {
+        project: new mongoose.Types.ObjectId(projectId),
+        isDeleted: false,
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        totalReadings: { $sum: 1 },
+        uniqueTargets: { $addToSet: "$target" },
+        firstSurveyDate: { $min: "$surveyDate" },
+        lastSurveyDate: { $max: "$surveyDate" },
+      },
+    },
+    {
+      $project: {
+        totalReadings: 1,
+        uniqueTargetCount: { $size: "$uniqueTargets" },
+        firstSurveyDate: 1,
+        lastSurveyDate: 1,
+      },
+    },
+  ]);
+
+  return (
+    stats[0] || {
+      totalReadings: 0,
+      uniqueTargetCount: 0,
+      firstSurveyDate: null,
+      lastSurveyDate: null,
+    }
+  );
 };
 
 export const surveyServices = {
@@ -408,4 +623,5 @@ export const surveyServices = {
   copySurveyReading,
   deleteSurveyReading,
   getSurveyTable,
+  getProjectSurveyStats,
 };

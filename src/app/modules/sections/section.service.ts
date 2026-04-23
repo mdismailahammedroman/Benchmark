@@ -1,5 +1,4 @@
 // modules/sections/section.service.ts
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { AppError } from "../../helpers/AppError";
 import { QueryBuilder } from "../../utils/queryBuilder";
 import { Project } from "../project/project.model";

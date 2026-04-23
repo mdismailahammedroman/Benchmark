@@ -1,3 +1,4 @@
+// modules/surveyReading/survey.routes.ts
 import express from "express";
 import { checkAuth } from "../../middleware/checkAuth.middleware";
 import { zodValidateRequest } from "../../middleware/validateRequest";
@@ -10,59 +11,75 @@ import {
 
 export const router = express.Router();
 
+// ── Create Survey ─────────────────────
 router.post(
   "/",
-  checkAuth(userRole.USER),
+  checkAuth(userRole.USER, userRole.ADMIN),
   zodValidateRequest(createSurveyReadingValidation),
   surveyControllers.createSurveyReading,
 );
 
+// ── Upload CSV ─────────────────────
 router.post(
   "/upload-csv",
-  checkAuth(userRole.USER),
+  checkAuth(userRole.USER, userRole.ADMIN),
   surveyControllers.uploadSurveysCSV,
 );
+
+// ── List Surveys (Admin) ─────────────────────
 router.get(
   "/list",
   checkAuth(userRole.ADMIN),
   surveyControllers.listSurveyReadings,
 );
 
+// ── My Surveys ─────────────────────
 router.get(
   "/my-surveys",
   checkAuth(userRole.USER),
-  surveyControllers.getSurveyReadingsByUser
+  surveyControllers.getSurveyReadingsByUser,
 );
 
-
+// ── Survey Table by Project ─────────────────────
 router.get(
   "/table/:projectId",
-  checkAuth(userRole.USER),
+  checkAuth(userRole.USER, userRole.ADMIN),
   surveyControllers.getSurveyTable,
 );
 
+// ── Project Survey Stats ─────────────────────
+router.get(
+  "/stats/:projectId",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  surveyControllers.getProjectSurveyStats,
+);
+
+// ── Copy Survey ─────────────────────
+router.post(
+  "/copy/:id",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  surveyControllers.copySurveyReading,
+);
+
+// ── Get Single Survey ─────────────────────
 router.get(
   "/:id",
-  checkAuth(userRole.USER),
+  checkAuth(userRole.USER, userRole.ADMIN),
   surveyControllers.getSurveyReadingById,
 );
 
+// ── Update Survey ─────────────────────
 router.patch(
   "/:id",
-  checkAuth(userRole.USER),
+  checkAuth(userRole.USER, userRole.ADMIN),
   zodValidateRequest(updateSurveyReadingValidation),
   surveyControllers.updateSurveyReading,
 );
 
-router.post(
-  "/copy/:id",  // Route to copy a survey by ID
-  checkAuth(userRole.USER),
-  surveyControllers.copySurveyReading,
-);
-
+// ── Delete Survey ─────────────────────
 router.delete(
   "/:id",
-  checkAuth(userRole.USER),
+  checkAuth(userRole.USER, userRole.ADMIN),
   surveyControllers.deleteSurveyReading,
 );
 

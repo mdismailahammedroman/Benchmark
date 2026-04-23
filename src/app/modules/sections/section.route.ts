@@ -9,7 +9,7 @@ export const router = express.Router();
 // ── Create section ─────────────────────
 router.post(
   "/create-section/:projectId",
-  checkAuth(userRole.USER, userRole.ADMIN),
+  checkAuth(userRole.USER),
   sectionController.createSection,
 );
 
