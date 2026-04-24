@@ -1,5 +1,5 @@
-import {  z } from "zod";
-import type { NextFunction, Request,Response } from 'express';
+import { z } from "zod";
+import type { NextFunction, Request, Response } from "express";
 export const zodValidateRequest =
   (schema: z.ZodTypeAny) =>
   async (req: Request, _res: Response, next: NextFunction) => {

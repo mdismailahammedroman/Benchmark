@@ -1,13 +1,15 @@
-// modules/project/project.controller.ts
 import type { Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { StatusCodes } from "http-status-codes";
 import { projectServices } from "./project.service";
 import { sendResponse } from "../../utils/sendResponse";
 
+// ── Create Project ────────────────────────────────────────────
 const createProject = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
+
   const result = await projectServices.createProjectIntoDB(userId, req.body);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.CREATED,
@@ -16,20 +18,26 @@ const createProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── Get My Projects ───────────────────────────────────────────
 const myProject = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
+
   const result = await projectServices.myProject(userId);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "Projects fetched",
+    message: "Projects fetched successfully",
     data: result,
   });
 });
 
+// ── List Projects ─────────────────────────────────────────────
 const listProjects = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
+
   const result = await projectServices.listProjects(userId, req.query);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
@@ -39,20 +47,32 @@ const listProjects = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── Get Project by ID ─────────────────────────────────────────
 const getProject = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
   const userRole = (req.user as { role: string }).role;
-  const result = await projectServices.getProject(req.params.id as string, userId, userRole);
+
+  const result = await projectServices.getProject(
+    req.params.id as string,
+    userId,
+    userRole,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "Project fetched",
+    message: "Project fetched successfully",
     data: result,
   });
 });
 
+// ── Update Project ────────────────────────────────────────────
 const updateProject = catchAsync(async (req: Request, res: Response) => {
-  const result = await projectServices.updateProject(req.params.id as string, req.body);
+  const result = await projectServices.updateProject(
+    req.params.id as string,
+    req.body,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
@@ -61,18 +81,35 @@ const updateProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── Update Additional Info ────────────────────────────────────
 const updateAdditionalInfo = catchAsync(async (req: Request, res: Response) => {
-  const result = await projectServices.updateAdditionalInfo(req.params.id as string, req.body.additionalInfo);
+  const result = await projectServices.updateAdditionalInfo(
+    req.params.id as string,
+    req.body.additionalInfo,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "Additional info updated",
+    message: "Additional info updated successfully",
     data: result,
   });
 });
+// ── Get Additional Info ───────────────────────────────────────
+const getAdditionalInfo = catchAsync(async (req: Request, res: Response) => {
+  const result = await projectServices.getAdditionalInfo(req.params.id as string);
 
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "Additional info fetched successfully",
+    data: result,
+  });
+});
+// ── Delete Project ────────────────────────────────────────────
 const deleteProject = catchAsync(async (req: Request, res: Response) => {
   const result = await projectServices.deleteProject(req.params.id as string);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
@@ -81,29 +118,43 @@ const deleteProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── Get Project Overview ──────────────────────────────────────
 const getProjectOverview = catchAsync(async (req: Request, res: Response) => {
-  const result = await projectServices.getProjectOverview(req.params.id as string);
+  const result = await projectServices.getProjectOverview(
+    req.params.id as string,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "Project overview fetched",
+    message: "Project overview fetched successfully",
     data: result,
   });
 });
 
+// ── Get Project Summary ───────────────────────────────────────
 const getProjectSummary = catchAsync(async (req: Request, res: Response) => {
-  const result = await projectServices.getProjectSummary(req.params.id as string);
+  const result = await projectServices.getProjectSummary(
+    req.params.id as string,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "Project summary fetched",
+    message: "Project summary fetched successfully",
     data: result,
   });
 });
 
+// ── Archive Project ───────────────────────────────────────────
 const archiveProject = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
-  const result = await projectServices.archiveProject(req.params.id as string, userId);
+
+  const result = await projectServices.archiveProject(
+    req.params.id as string,
+    userId,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
@@ -112,9 +163,15 @@ const archiveProject = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── Reinstate Project ─────────────────────────────────────────
 const reinstateProject = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
-  const result = await projectServices.reinstateProject(req.params.id as string, userId);
+
+  const result = await projectServices.reinstateProject(
+    req.params.id as string,
+    userId,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
@@ -130,6 +187,7 @@ export const projectControllers = {
   getProject,
   updateProject,
   updateAdditionalInfo,
+  getAdditionalInfo,
   deleteProject,
   getProjectOverview,
   getProjectSummary,

@@ -4,7 +4,8 @@ import { sendResponse } from '../../utils/sendResponse';
 import { eventServices } from './event.service';
 import { StatusCodes } from 'http-status-codes';
 
-// Create Event
+
+// ── Create Event ─────────────────────────────────────────────
 const createEvent = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
   const result = await eventServices.createEvent(userId, req.body);
@@ -16,7 +17,8 @@ const createEvent = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// Get Event by ID
+// ── Get Event by ID ──────────────────────────────────────────
+
 const getEventById = catchAsync(async (req: Request, res: Response) => {
   const eventId = req.params.id as string;
   const result = await eventServices.getEventById(eventId);
@@ -28,7 +30,8 @@ const getEventById = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// Update Event
+// ── Update Event ─────────────────────────────────────────────
+
 const updateEvent = catchAsync(async (req: Request, res: Response) => {
   const eventId = req.params.id as string;
   const result = await eventServices.updateEvent(eventId, req.body);
@@ -40,7 +43,8 @@ const updateEvent = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// Delete Event
+// ── delete Event ─────────────────────────────────────────────
+
 const deleteEvent = catchAsync(async (req: Request, res: Response) => {
   const eventId = req.params.id as string;
   const result = await eventServices.deleteEvent(eventId);
@@ -52,7 +56,7 @@ const deleteEvent = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// Get All Events
+// ── Get All Events (Admin Only) ──────────────────────────────
 const getAllEvents = catchAsync(async (_req: Request, res: Response) => {
   const result = await eventServices.getAllEvents();
   sendResponse(res, {
@@ -63,7 +67,8 @@ const getAllEvents = catchAsync(async (_req: Request, res: Response) => {
   });
 });
 
-// Get Events by Logged-in User
+// ── Get Logged-in User Events ────────────────────────────────
+
 const getUserEvents = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
   const result = await eventServices.getUserEvents(userId);
