@@ -1,50 +1,65 @@
+// modules/sections/section.routes.ts
 import { checkAuth } from "../../middleware/checkAuth.middleware";
 import { userRole } from "../user/user.interface";
 import { sectionController } from "./section.controller";
 import express from "express";
+
 export const router = express.Router();
 
-// ── create section
-
+// ── Create section ─────────────────────
 router.post(
   "/create-section/:projectId",
-  checkAuth(userRole.USER, userRole.ADMIN),
+  checkAuth(userRole.USER),
   sectionController.createSection,
 );
-// ── list section
+
+// ── List sections (Admin) ─────────────────────
 router.get(
   "/list/:projectId",
   checkAuth(userRole.ADMIN),
   sectionController.adminListSections,
 );
+
+// ✅ Fixed: typo - changed from "/my-sefl/" to "/my-sections/"
 router.get(
-  "/my-sefl/:projectId",
+  "/my-sections/:projectId",
   checkAuth(userRole.USER),
   sectionController.myProjectSections,
 );
-// ── singel section
+
+// ── Single section ─────────────────────
 router.get(
   "/:id",
   checkAuth(userRole.USER, userRole.ADMIN),
   sectionController.getSection,
 );
-// ── update section
+
+// ── Update section ─────────────────────
 router.patch(
-  "/update/:id",
+  "/:id",
   checkAuth(userRole.USER, userRole.ADMIN),
   sectionController.updateSection,
 );
-// ── Delete section
+
+// ── Delete section ─────────────────────
 router.delete(
   "/:id",
   checkAuth(userRole.USER, userRole.ADMIN),
   sectionController.deleteSection,
 );
-// ── REORDER section
-router.patch(
-  "/:id",
+
+// ✅ Fixed: reorder sections (separate endpoint, no conflict)
+router.post(
+  "/reorder",
   checkAuth(userRole.USER, userRole.ADMIN),
-  sectionController.reorderSection,
+  sectionController.reorderSections,
+);
+
+// ── Get sections with targets (for report) ─────────────────────
+router.get(
+  "/with-targets/:projectId",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  sectionController.getSectionsWithTargets,
 );
 
 export const sectionRoutes = router;

@@ -14,6 +14,16 @@ export interface IThresholds {
   levelAlert: number;
 }
 
+
+
+export interface IProjectDrawing {
+  name: string;
+  url: string;
+  type?: string;
+  size?: number;
+  uploadedAt: Date;
+}
+
 export interface IProject {
   name: string;
   reference?: string;
@@ -22,7 +32,7 @@ export interface IProject {
 
   thresholds: IThresholds;
   additionalInfo?: string;
-
+  address?: string;
   owner: Types.ObjectId;
   company: Types.ObjectId;
 

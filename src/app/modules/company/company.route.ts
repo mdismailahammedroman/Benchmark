@@ -2,12 +2,15 @@ import { Router } from "express";
 import { companyController } from "./company.controller";
 import { checkAuth } from "../../middleware/checkAuth.middleware";
 import { userRole } from "../user/user.interface";
-import { createCompanyValidation, updateCompanySchema } from "./company.validation";
+import {
+  createCompanyValidation,
+  updateCompanySchema,
+} from "./company.validation";
 import { zodValidateRequest } from "../../middleware/validateRequest";
 
 const router = Router();
 
-// ── Create a new company (auto-selects it as active) ─────────────────────
+// ── create company ─────────────────────────────────────────────
 router.post(
   "/",
   checkAuth(...Object.values(userRole)),
@@ -15,54 +18,71 @@ router.post(
   companyController.createCompany,
 );
 
+// ── get all company ─────────────────────────────────────────────
 
-
-// ── List all companies (to show in dropdown) ──────────────────────────────
 router.get(
   "/",
   checkAuth(...Object.values(userRole)),
   companyController.getAllCompanies,
 );
 
-// ── Get single company ─────────────────────────────────────────────────────
+// ✅ static route first
+// ── get my company ─────────────────────────────────────────────
+
 router.get(
-  "/:id",
+  "/my-company",
   checkAuth(...Object.values(userRole)),
-  companyController.getSingleCompany,
+  companyController.getMyCompany,
 );
 
-// ── Update company ────────────────────────────────────────────────────────
-router.patch(
-  "/:id",
-  checkAuth(...Object.values(userRole)),
-  zodValidateRequest(updateCompanySchema),
-  companyController.updateCompany,
-);
-// ── switch-company ────────────────────────────────────────────────────────────
+// ── select company ─────────────────────────────────────────────
+
 router.patch(
   "/select-company/:id",
   checkAuth(...Object.values(userRole)),
   companyController.selectCompany,
 );
 
-// ──  (deactivate active) company ────────────────────────────────────────────
+// ── update company Id ─────────────────────────────────────────────
+
 router.patch(
   "/:id",
+  checkAuth(...Object.values(userRole)),
+  zodValidateRequest(updateCompanySchema),
+  companyController.updateCompany,
+);
+
+// ──  toggle comapny status ─────────────────────────────────────────────
+
+router.patch(
+  "/:id/toggle-status",
   checkAuth(userRole.ADMIN),
   companyController.toggleCompanyStatus,
 );
-// ──  removeCompanyFromUser  ────────────────────────────────────────────
+
+// ── remove company frome user─────────────────────────────────────────────
+
 router.patch(
-  "/:id",
+  "/:id/remove-from-user",
   checkAuth(userRole.ADMIN),
   companyController.removeCompanyFromUser,
 );
 
-// ── Delete (deactivate) company ────────────────────────────────────────────
+// ──delete company parmanently─────────────────────────────────────────────
+
 router.delete(
   "/:id",
   checkAuth(userRole.ADMIN),
   companyController.deleteCompanyPermanently,
+);
+
+// ── get company with id ─────────────────────────────────────────────
+
+// ✅ dynamic route always last
+router.get(
+  "/:id",
+  checkAuth(...Object.values(userRole)),
+  companyController.getSingleCompany,
 );
 
 export const companyRoutes = router;

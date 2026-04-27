@@ -7,6 +7,8 @@ import { projectRouter } from "../modules/project/project.route";
 import { sectionRoutes } from "../modules/sections/section.route";
 import { surveyRoutes } from "../modules/surveyReading/survey.route";
 import { targetRoutes } from "../modules/target/target.route";
+import { reportRoutes } from "../modules/reports/report.route";
+import { eventRoutes } from "../modules/event/event.route";
 
 export const routers = Router();
 
@@ -42,6 +44,14 @@ const moduleRoutes = [
   {
     path: "/surveys",
     route: surveyRoutes,
+  },
+  {
+    path: "/report",
+    route: reportRoutes,
+  },
+  {
+    path: "/events",
+    route: eventRoutes,
   },
 ];
 

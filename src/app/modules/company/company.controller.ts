@@ -4,6 +4,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { StatusCodes } from "http-status-codes";
 
+// ── Create Company ─────────────────────────────────────────────
 const createCompany = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
 
@@ -18,8 +19,22 @@ const createCompany = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// ── selectCompany ────────────────────────────────────────────────────
-const selectCompany = catchAsync(async (req, res) => {
+// ── Get My Company ─────────────────────────────────────────────
+const getMyCompany = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req.user as { userId: string }).userId;
+
+  const result = await companyServices.getMyCompany(userId);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: StatusCodes.OK,
+    message: "My company fetched successfully",
+    data: result,
+  });
+});
+
+// ── Select Company ─────────────────────────────────────────────
+const selectCompany = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
   const companyId = req.params.id as string;
 
@@ -27,13 +42,13 @@ const selectCompany = catchAsync(async (req, res) => {
 
   sendResponse(res, {
     success: true,
-    statusCode: 200,
+    statusCode: StatusCodes.OK,
     message: "Company switched successfully",
     data: result,
   });
 });
 
-
+// ── Get All Companies ──────────────────────────────────────────
 const getAllCompanies = catchAsync(async (_req: Request, res: Response) => {
   const result = await companyServices.getAllCompanies();
 
@@ -45,10 +60,9 @@ const getAllCompanies = catchAsync(async (_req: Request, res: Response) => {
   });
 });
 
+// ── Get Company by ID ──────────────────────────────────────────
 const getSingleCompany = catchAsync(async (req: Request, res: Response) => {
-  const result = await companyServices.getSingleCompany(
-    req.params.id as string,
-  );
+  const result = await companyServices.getSingleCompany(req.params.id as string);
 
   sendResponse(res, {
     success: true,
@@ -58,8 +72,7 @@ const getSingleCompany = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-
-
+// ── Update Company ─────────────────────────────────────────────
 const updateCompany = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
 
@@ -77,35 +90,54 @@ const updateCompany = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ── Toggle Company Status ──────────────────────────────────────
 const toggleCompanyStatus = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
 
-  const result = await companyServices.toggleCompanyStatus(req.params.id as string, userId);
+  const result = await companyServices.toggleCompanyStatus(
+    req.params.id as string,
+    userId,
+  );
 
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: `Company ${result.isActive ? "activated" : "deactivated"} successfully`,
+    message: `Company ${
+      result.isActive ? "activated" : "deactivated"
+    } successfully`,
     data: result,
   });
-}); 
-const removeCompanyFromUser = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as { userId: string }).userId;
+});
 
-  const result = await companyServices.removeCompanyFromUser(req.params.id as string, userId);
+// ── Remove Company From User ───────────────────────────────────
+const removeCompanyFromUser = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = (req.user as { userId: string }).userId;
 
-  sendResponse(res, {
-    success: true,
-    statusCode: StatusCodes.OK,
-    message: `Company remove from this user successfully`,
-    data: result,
-  });
-}); 
+    const result = await companyServices.removeCompanyFromUser(
+      userId,
+      req.params.id as string,
+    );
 
+    sendResponse(res, {
+      success: true,
+      statusCode: StatusCodes.OK,
+      message: "Company removed from this user successfully",
+      data: result,
+    });
+  },
+);
+
+// ── Delete Company Permanently ─────────────────────────────────
 const deleteCompanyPermanently = catchAsync(
   async (req: Request, res: Response) => {
+    const userId = (req.user as { userId: string }).userId;
+    const userRole = (req.user as { role: string }).role;
+
     const result = await companyServices.deleteCompanyPermanently(
       req.params.id as string,
+      userId,
+      userRole,
     );
 
     sendResponse(res, {
@@ -116,12 +148,14 @@ const deleteCompanyPermanently = catchAsync(
     });
   },
 );
+
 export const companyController = {
   createCompany,
+  getMyCompany,
   getAllCompanies,
   getSingleCompany,
   selectCompany,
-removeCompanyFromUser,
+  removeCompanyFromUser,
   updateCompany,
   toggleCompanyStatus,
   deleteCompanyPermanently,
