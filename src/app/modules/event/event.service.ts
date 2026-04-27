@@ -2,15 +2,56 @@ import { Event } from './event.model';
 import { AppError } from '../../helpers/AppError';
 import { StatusCodes } from 'http-status-codes';
 import type { IEvent } from './event.interface';
+import { Project } from '../project/project.model';
+import { User } from '../user/user.model';
 
 
 // Create Event─────────────────────
 const createEvent = async (userId: string, payload: Partial<IEvent>) => {
+  // 1️⃣ user check
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError(StatusCodes.NOT_FOUND, "User not found");
+  }
+
+  if (!user.currentCompany) {
+    throw new AppError(StatusCodes.BAD_REQUEST, "Select company first");
+  }
+
+  const userCompanyId = user.currentCompany.toString();
+
+  console.log("USER COMPANY:", userCompanyId);
+
+  // 2️⃣ project fetch (IMPORTANT FIX)
+  const project = await Project.findById(payload.project);
+
+  if (!project || project.isDeleted) {
+    throw new AppError(StatusCodes.NOT_FOUND, "Project not found");
+  }
+
+  console.log("PROJECT COMPANY:", project.company.toString());
+
+  // 3️⃣ company validation (safe check)
+  if (project.company.toString() !== userCompanyId) {
+    throw new AppError(
+      StatusCodes.FORBIDDEN,
+      "Project does not belong to your company"
+    );
+  }
+
+  // 4️⃣ create event
   const event = await Event.create({
-    ...payload,
+    project: project._id,
+    company: project.company, // 👈 IMPORTANT (from project)
+    eventDate: payload.eventDate,
+    description: payload.description,
+    weather: payload.weather,
+    surveyor: payload.surveyor,
     createdBy: userId,
     isDeleted: false,
   });
+
   return event;
 };
 

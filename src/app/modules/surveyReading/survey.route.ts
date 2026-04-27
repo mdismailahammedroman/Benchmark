@@ -26,6 +26,13 @@ router.post(
   surveyControllers.uploadSurveysCSV,
 );
 
+// ── Copy Survey ─────────────────────
+router.post(
+  "/copy/:id",
+  checkAuth(userRole.USER, userRole.ADMIN),
+  surveyControllers.copySurveyReading,
+);
+
 // ── List Surveys (Admin) ─────────────────────
 router.get(
   "/list",
@@ -54,14 +61,8 @@ router.get(
   surveyControllers.getProjectSurveyStats,
 );
 
-// ── Copy Survey ─────────────────────
-router.post(
-  "/copy/:id",
-  checkAuth(userRole.USER, userRole.ADMIN),
-  surveyControllers.copySurveyReading,
-);
-
 // ── Get Single Survey ─────────────────────
+// ✅ dynamic route always last among GET
 router.get(
   "/:id",
   checkAuth(userRole.USER, userRole.ADMIN),

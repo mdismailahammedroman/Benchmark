@@ -215,7 +215,7 @@ const createSurveyReading = async (
 };
 
 // ── uploadSurveysCSV ─────────────────────
-// ── uploadSurveysCSV ─────────────────────
+
 const uploadSurveysCSV = async (
   userId: string,
   fallbackSurveyDate: string | undefined,
@@ -237,6 +237,29 @@ const uploadSurveysCSV = async (
   for (const row of rows) {
     const targetName = row.name?.trim();
     if (!targetName) continue;
+
+    // ✅ Step 1: Check if surveyDate exists in CSV
+    if (!row.surveyDate) {
+      skipped.push({
+        name: targetName,
+        reason: "Survey date is missing in CSV row",
+      });
+      continue;
+    }
+
+    // ✅ Step 2: Validate date format
+    const surveyDateObj = new Date(row.surveyDate);
+    if (isNaN(surveyDateObj.getTime())) {
+      skipped.push({
+        name: targetName,
+        reason: `Invalid survey date format: ${row.surveyDate}. Use YYYY-MM-DD format`,
+      });
+      continue;
+    }
+
+    // Normalize date to start of day (remove time part)
+    const normalizedDate = new Date(surveyDateObj);
+    normalizedDate.setHours(0, 0, 0, 0);
 
     const target = await Target.findOne({
       name: { $regex: new RegExp(`^${escapeRegex(targetName)}$`, "i") },
@@ -269,6 +292,21 @@ const uploadSurveysCSV = async (
       continue;
     }
 
+    // ✅ Step 3: Check for duplicate (target + normalized date)
+    const existingSurvey = await SurveyReading.findOne({
+      target: target._id,
+      surveyDate: normalizedDate,
+      isDeleted: false,
+    });
+
+    if (existingSurvey) {
+      skipped.push({
+        name: targetName,
+        reason: `Survey already exists for date: ${row.surveyDate}`,
+      });
+      continue;
+    }
+
     const baseReadings = {
       easting: target.baseEasting,
       northing: target.baseNorthing,
@@ -288,7 +326,7 @@ const uploadSurveysCSV = async (
       level: surveyReadings.level - baseReadings.level,
     };
 
-    // ✅ Convert to mm
+    // Convert to mm
     const movementFromBaseMM = {
       easting: Math.round(movementFromBaseMeters.easting * 1000 * 100) / 100,
       northing: Math.round(movementFromBaseMeters.northing * 1000 * 100) / 100,
@@ -306,17 +344,13 @@ const uploadSurveysCSV = async (
 
     if (previousReading) {
       movementFromPreviousMeters = {
-        easting:
-          surveyReadings.easting - previousReading.surveyReadings.easting,
-        northing:
-          surveyReadings.northing - previousReading.surveyReadings.northing,
+        easting: surveyReadings.easting - previousReading.surveyReadings.easting,
+        northing: surveyReadings.northing - previousReading.surveyReadings.northing,
         level: surveyReadings.level - previousReading.surveyReadings.level,
       };
       movementFromPreviousMM = {
-        easting:
-          Math.round(movementFromPreviousMeters.easting * 1000 * 100) / 100,
-        northing:
-          Math.round(movementFromPreviousMeters.northing * 1000 * 100) / 100,
+        easting: Math.round(movementFromPreviousMeters.easting * 1000 * 100) / 100,
+        northing: Math.round(movementFromPreviousMeters.northing * 1000 * 100) / 100,
         level: Math.round(movementFromPreviousMeters.level * 1000 * 100) / 100,
       };
     }
@@ -340,30 +374,13 @@ const uploadSurveysCSV = async (
       ),
     };
 
-    const surveyDate =
-      (row as any).surveyDate || fallbackSurveyDate || new Date();
-
-    const existingSurvey = await SurveyReading.findOne({
-      target: target._id,
-      surveyDate: new Date(surveyDate),
-      isDeleted: false,
-    });
-
-    if (existingSurvey) {
-      skipped.push({
-        name: targetName,
-        reason: "Survey already exists for this target and date",
-      });
-      continue;
-    }
-
-    // ✅ Store in database with meters
+    // ✅ Create survey with normalized date
     const survey = await SurveyReading.create({
       project: target.project,
       section: target.section,
       target: target._id,
       company: companyId,
-      surveyDate: new Date(surveyDate),
+      surveyDate: normalizedDate,
       baseReadings,
       surveyReadings,
       movementFromBase: movementFromBaseMeters,
@@ -373,7 +390,12 @@ const uploadSurveysCSV = async (
       isDeleted: false,
     });
 
-    // ✅ Format response with mm
+    // Update target last surveyed date
+    await Target.findByIdAndUpdate(target._id, {
+      lastSurveyedDate: normalizedDate,
+      $setOnInsert: { firstSurveyedDate: normalizedDate }
+    });
+
     const formattedSurvey = {
       ...survey.toObject(),
       movementFromBase: {
@@ -389,6 +411,15 @@ const uploadSurveysCSV = async (
     };
 
     created.push(formattedSurvey);
+  }
+
+  // ✅ Update project with latest survey date
+  if (created.length > 0) {
+    const latestSurveyDate = created[created.length - 1].surveyDate;
+    await Project.findByIdAndUpdate(created[0].project, {
+      lastSurveyDate: latestSurveyDate,
+      $inc: { surveyCount: created.length }
+    });
   }
 
   return {

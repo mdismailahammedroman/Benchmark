@@ -5,6 +5,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { surveyServices } from "./survey.service";
 import { extractCSV } from "../target/target.controller";
+import { AppError } from "../../helpers/AppError";
 
 // ── createSurveyReading ─────────────────────
 const createSurveyReading = catchAsync(async (req: Request, res: Response) => {
@@ -22,10 +23,20 @@ const createSurveyReading = catchAsync(async (req: Request, res: Response) => {
 // ── uploadSurveysCSV ─────────────────────
 const uploadSurveysCSV = catchAsync(async (req: Request, res: Response) => {
   const userId = (req.user as { userId: string }).userId;
+
   const csvContent = await extractCSV(req);
+
+  if (!csvContent) {
+    throw new AppError(400, "CSV file is missing or invalid");
+  }
+
   const surveyDate = req.body?.surveyDate;
 
-  const result = await surveyServices.uploadSurveysCSV(userId, surveyDate, csvContent);
+  const result = await surveyServices.uploadSurveysCSV(
+    userId,
+    surveyDate,
+    csvContent
+  );
 
   sendResponse(res, {
     success: true,
