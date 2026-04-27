@@ -659,3 +659,28 @@ export const registerHandlebarsHelpers = () => {
       renderTimelineGraph(target, axis, triggerLimits),
   );
 };
+// Get section image
+handlebars.registerHelper("getSectionImage", (section: any) => {
+  if (!section) return null;
+  
+  // Check for image in different possible locations
+  if (section.imageUrl) {
+    return section.imageUrl;
+  }
+  if (section.imageBase64) {
+    return section.imageBase64;
+  }
+  if (section.sitePlanImage) {
+    return section.sitePlanImage;
+  }
+  if (section.drawingImage) {
+    return section.drawingImage;
+  }
+  
+  return null;
+});
+
+// Check if section has image
+handlebars.registerHelper("hasSectionImage", (section: any) => {
+  return !!(section?.imageUrl || section?.imageBase64 || section?.sitePlanImage || section?.drawingImage);
+});

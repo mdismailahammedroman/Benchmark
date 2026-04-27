@@ -149,7 +149,8 @@
       }
 
       .info-label {
-        font-size: 9px;
+        font-size: 12px;
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         color: #64748b;
@@ -157,7 +158,7 @@
       }
 
       .info-value {
-        font-size: 13px;
+        font-size: 10px;
         font-weight: 600;
         color: #1e293b;
         word-break: break-word;
@@ -360,7 +361,6 @@
         text-align: center;
         text-transform: uppercase;
         padding: 3px 6px;
-        border-bottom: 1px solid #111827;
       }
 
       .panel-body {
@@ -404,6 +404,99 @@
 
       .trigger-card {
         margin-bottom: 8px;
+      }
+       /* ============ SECTION IMAGE STYLES ============ */
+      .section-image-container {
+        margin-bottom: 20px;
+      }
+
+      .section-image-wrapper {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .section-image {
+        max-width: 100%;
+        max-height: 400px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+
+      .image-caption {
+        font-size: 11px;
+        color: #475569;
+        margin-top: 12px;
+      }
+
+      .location-placeholder {
+        min-height: 420px;
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #475569;
+        padding: 20px;
+      }
+
+      .location-placeholder .icon {
+        font-size: 42px;
+        line-height: 1;
+        margin-bottom: 10px;
+      }
+
+      .location-placeholder .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+
+      .location-placeholder .subtitle {
+        margin-top: 4px;
+        font-size: 11px;
+      }
+
+      .image-info-panel {
+        border: 1px solid #111827;
+        background: #ffffff;
+        padding: 10px 12px;
+        margin-top: 12px;
+      }
+
+      .image-info-panel .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 10px;
+        padding: 3px 0;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .image-info-panel .info-row:last-child {
+        border-bottom: 0;
+      }
+
+      .image-info-panel .info-label {
+        font-size: 9px;
+        font-weight: 700;
+        color: #176b87;
+        text-transform: uppercase;
+      }
+
+      .image-info-panel .info-value {
+        font-size: 10px;
+        font-weight: 600;
+        color: #0f172a;
+        text-align: right;
       }
 
       .info-text {
@@ -924,6 +1017,70 @@
     {{#each sections as |section|}}
       <div class="a4-page">
         <div class="page-content">
+          <div class="page-strip">SECTION IMAGE: Target location drawing for
+            {{section.name}}.</div>
+
+          <div class="hero-header">
+            <div class="hero-title">{{section.name}}</div>
+            <div class="hero-subtitle">Target Location Drawing</div>
+          </div>
+
+          <div class="section-image-container">
+            {{#if (hasSectionImage section)}}
+              <div class="section-image-wrapper">
+                <img
+                  src="{{getSectionImage section}}"
+                  alt="{{section.name}} - Target Location Drawing"
+                  class="section-image"
+                />
+                <div class="image-caption">{{section.name}} - All target
+                  locations marked</div>
+              </div>
+            {{else}}
+              <div class="location-placeholder">
+                <div class="icon">🗺️</div>
+                <div class="title">No Site Plan Available</div>
+                <div class="subtitle">{{section.name}}</div>
+              </div>
+            {{/if}}
+          </div>
+
+          <div class="image-info-panel">
+            <div class="info-row">
+              <span class="info-label">Total Targets</span>
+              <span class="info-value">{{section.liveTargets}}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status</span>
+              <span class="info-value">{{section.sectionStatus}}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Last Survey</span>
+              <span class="info-value">{{formatDate section.lastSurveyDate}}</span>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="page-footer">
+            <div class="left">
+              <div class="footer-brand">{{company.name}}</div>
+              <div>{{company.website}}</div>
+            </div>
+            <div class="center">
+              <div class="footer-brand">BENCHMARK</div>
+              <div>{{section.name}} Site Plan</div>
+            </div>
+            <div class="right">
+              <div>{{formatDate reportMetadata.generatedAt}}</div>
+              <div>Drawing Reference</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="a4-page">
+        <div class="page-content">
           <div class="page-strip">SECTION CURRENT STATUS: Current status of the
             section with positioned targets and target data table.</div>
 
@@ -948,6 +1105,7 @@
               </div>
             </div>
           </div>
+          
 
           <div class="movement-grid">
             <div class="graph-card">
@@ -1220,7 +1378,6 @@
         </div>
       {{/each}}
     {{/each}}
-
     {{#if events.length}}
       {{#each (chunk events 18) as |eventChunk|}}
         <div class="a4-page">

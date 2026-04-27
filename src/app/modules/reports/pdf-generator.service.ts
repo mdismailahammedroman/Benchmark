@@ -14,7 +14,13 @@ export class PDFGeneratorService {
     if (!this.browser) {
       this.browser = await puppeteer.launch({
         headless: true,
-        args: ["--no-sandbox", "--disable-setuid-sandbox"],
+        protocolTimeout: 120000,
+        args: [
+          "--no-sandbox",
+          "--disable-setuid-sandbox",
+          "--disable-dev-shm-usage",
+          "--disable-gpu",
+        ],
       });
     }
 
@@ -48,9 +54,20 @@ export class PDFGeneratorService {
 
     const browser = await this.getBrowser();
     const page = await browser.newPage();
+    page.setDefaultNavigationTimeout(0);
+    page.setDefaultTimeout(0);
 
     try {
-      await page.setContent(html, { waitUntil: "networkidle0" });
+      await page.setViewport({
+        width: 1240,
+        height: 1754,
+        deviceScaleFactor: 1,
+      });
+      await page.emulateMediaType("screen");
+      await page.setContent(html, {
+        waitUntil: "domcontentloaded",
+        timeout: 0,
+      });
 
       const pdf = await page.pdf({
         format: "A4",
@@ -58,11 +75,17 @@ export class PDFGeneratorService {
         preferCSSPageSize: true,
         printBackground: true,
         margin: { top: "0", bottom: "0", left: "0", right: "0" },
+        timeout: 0,
       });
 
       return Buffer.from(pdf);
+    } catch (err) {
+      // Reset cached browser so next call gets a fresh instance
+      await this.browser?.close().catch(() => null);
+      this.browser = null;
+      throw err;
     } finally {
-      await page.close();
+      await page.close().catch(() => null);
     }
   }
 

@@ -149,7 +149,8 @@
       }
 
       .info-label {
-        font-size: 9px;
+        font-size: 12px;
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         color: #64748b;
@@ -157,7 +158,7 @@
       }
 
       .info-value {
-        font-size: 13px;
+        font-size: 10px;
         font-weight: 600;
         color: #1e293b;
         word-break: break-word;
@@ -360,7 +361,6 @@
         text-align: center;
         text-transform: uppercase;
         padding: 3px 6px;
-        border-bottom: 1px solid #111827;
       }
 
       .panel-body {
@@ -404,6 +404,99 @@
 
       .trigger-card {
         margin-bottom: 8px;
+      }
+       /* ============ SECTION IMAGE STYLES ============ */
+      .section-image-container {
+        margin-bottom: 20px;
+      }
+
+      .section-image-wrapper {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .section-image {
+        max-width: 100%;
+        max-height: 400px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+
+      .image-caption {
+        font-size: 11px;
+        color: #475569;
+        margin-top: 12px;
+      }
+
+      .location-placeholder {
+        min-height: 420px;
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #475569;
+        padding: 20px;
+      }
+
+      .location-placeholder .icon {
+        font-size: 42px;
+        line-height: 1;
+        margin-bottom: 10px;
+      }
+
+      .location-placeholder .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+
+      .location-placeholder .subtitle {
+        margin-top: 4px;
+        font-size: 11px;
+      }
+
+      .image-info-panel {
+        border: 1px solid #111827;
+        background: #ffffff;
+        padding: 10px 12px;
+        margin-top: 12px;
+      }
+
+      .image-info-panel .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 10px;
+        padding: 3px 0;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .image-info-panel .info-row:last-child {
+        border-bottom: 0;
+      }
+
+      .image-info-panel .info-label {
+        font-size: 9px;
+        font-weight: 700;
+        color: #176b87;
+        text-transform: uppercase;
+      }
+
+      .image-info-panel .info-value {
+        font-size: 10px;
+        font-weight: 600;
+        color: #0f172a;
+        text-align: right;
       }
 
       .info-text {
@@ -985,6 +1078,58 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
 
       <div class="a4-page">
         <div class="page-content">
+          <div class="page-strip">SECTION IMAGE: Target location drawing for
+            Front of Mews.</div>
+
+          <div class="hero-header">
+            <div class="hero-title">Front of Mews</div>
+            <div class="hero-subtitle">Target Location Drawing</div>
+          </div>
+
+          <div class="section-image-container">
+              <div class="location-placeholder">
+                <div class="icon">🗺️</div>
+                <div class="title">No Site Plan Available</div>
+                <div class="subtitle">Front of Mews</div>
+              </div>
+          </div>
+
+          <div class="image-info-panel">
+            <div class="info-row">
+              <span class="info-label">Total Targets</span>
+              <span class="info-value">14</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status</span>
+              <span class="info-value">NORMAL</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Last Survey</span>
+              <span class="info-value">25/04/2026</span>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="page-footer">
+            <div class="left">
+              <div class="footer-brand"></div>
+              <div></div>
+            </div>
+            <div class="center">
+              <div class="footer-brand">BENCHMARK</div>
+              <div>Front of Mews Site Plan</div>
+            </div>
+            <div class="right">
+              <div>N/A</div>
+              <div>Drawing Reference</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="a4-page">
+        <div class="page-content">
           <div class="page-strip">SECTION CURRENT STATUS: Current status of the
             section with positioned targets and target data table.</div>
 
@@ -1009,6 +1154,7 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
               </div>
             </div>
           </div>
+          
 
           <div class="movement-grid">
             <div class="graph-card">
@@ -3191,6 +3337,58 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
         </div>
       <div class="a4-page">
         <div class="page-content">
+          <div class="page-strip">SECTION IMAGE: Target location drawing for
+            Party Wall Mews.</div>
+
+          <div class="hero-header">
+            <div class="hero-title">Party Wall Mews</div>
+            <div class="hero-subtitle">Target Location Drawing</div>
+          </div>
+
+          <div class="section-image-container">
+              <div class="location-placeholder">
+                <div class="icon">🗺️</div>
+                <div class="title">No Site Plan Available</div>
+                <div class="subtitle">Party Wall Mews</div>
+              </div>
+          </div>
+
+          <div class="image-info-panel">
+            <div class="info-row">
+              <span class="info-label">Total Targets</span>
+              <span class="info-value">6</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status</span>
+              <span class="info-value">NORMAL</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Last Survey</span>
+              <span class="info-value">25/04/2026</span>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="page-footer">
+            <div class="left">
+              <div class="footer-brand"></div>
+              <div></div>
+            </div>
+            <div class="center">
+              <div class="footer-brand">BENCHMARK</div>
+              <div>Party Wall Mews Site Plan</div>
+            </div>
+            <div class="right">
+              <div>N/A</div>
+              <div>Drawing Reference</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="a4-page">
+        <div class="page-content">
           <div class="page-strip">SECTION CURRENT STATUS: Current status of the
             section with positioned targets and target data table.</div>
 
@@ -3215,6 +3413,7 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
               </div>
             </div>
           </div>
+          
 
           <div class="movement-grid">
             <div class="graph-card">
@@ -4278,6 +4477,58 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
         </div>
       <div class="a4-page">
         <div class="page-content">
+          <div class="page-strip">SECTION IMAGE: Target location drawing for
+            Back of Mews.</div>
+
+          <div class="hero-header">
+            <div class="hero-title">Back of Mews</div>
+            <div class="hero-subtitle">Target Location Drawing</div>
+          </div>
+
+          <div class="section-image-container">
+              <div class="location-placeholder">
+                <div class="icon">🗺️</div>
+                <div class="title">No Site Plan Available</div>
+                <div class="subtitle">Back of Mews</div>
+              </div>
+          </div>
+
+          <div class="image-info-panel">
+            <div class="info-row">
+              <span class="info-label">Total Targets</span>
+              <span class="info-value">10</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status</span>
+              <span class="info-value">NORMAL</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Last Survey</span>
+              <span class="info-value">25/04/2026</span>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="page-footer">
+            <div class="left">
+              <div class="footer-brand"></div>
+              <div></div>
+            </div>
+            <div class="center">
+              <div class="footer-brand">BENCHMARK</div>
+              <div>Back of Mews Site Plan</div>
+            </div>
+            <div class="right">
+              <div>N/A</div>
+              <div>Drawing Reference</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="a4-page">
+        <div class="page-content">
           <div class="page-strip">SECTION CURRENT STATUS: Current status of the
             section with positioned targets and target data table.</div>
 
@@ -4302,6 +4553,7 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
               </div>
             </div>
           </div>
+          
 
           <div class="movement-grid">
             <div class="graph-card">
@@ -5665,6 +5917,58 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
         </div>
       <div class="a4-page">
         <div class="page-content">
+          <div class="page-strip">SECTION IMAGE: Target location drawing for
+            Front of House.</div>
+
+          <div class="hero-header">
+            <div class="hero-title">Front of House</div>
+            <div class="hero-subtitle">Target Location Drawing</div>
+          </div>
+
+          <div class="section-image-container">
+              <div class="location-placeholder">
+                <div class="icon">🗺️</div>
+                <div class="title">No Site Plan Available</div>
+                <div class="subtitle">Front of House</div>
+              </div>
+          </div>
+
+          <div class="image-info-panel">
+            <div class="info-row">
+              <span class="info-label">Total Targets</span>
+              <span class="info-value">20</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status</span>
+              <span class="info-value">NORMAL</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Last Survey</span>
+              <span class="info-value">25/04/2026</span>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="page-footer">
+            <div class="left">
+              <div class="footer-brand"></div>
+              <div></div>
+            </div>
+            <div class="center">
+              <div class="footer-brand">BENCHMARK</div>
+              <div>Front of House Site Plan</div>
+            </div>
+            <div class="right">
+              <div>N/A</div>
+              <div>Drawing Reference</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="a4-page">
+        <div class="page-content">
           <div class="page-strip">SECTION CURRENT STATUS: Current status of the
             section with positioned targets and target data table.</div>
 
@@ -5689,6 +5993,7 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
               </div>
             </div>
           </div>
+          
 
           <div class="movement-grid">
             <div class="graph-card">
@@ -7889,6 +8194,58 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
         </div>
       <div class="a4-page">
         <div class="page-content">
+          <div class="page-strip">SECTION IMAGE: Target location drawing for
+            Party Wall House.</div>
+
+          <div class="hero-header">
+            <div class="hero-title">Party Wall House</div>
+            <div class="hero-subtitle">Target Location Drawing</div>
+          </div>
+
+          <div class="section-image-container">
+              <div class="location-placeholder">
+                <div class="icon">🗺️</div>
+                <div class="title">No Site Plan Available</div>
+                <div class="subtitle">Party Wall House</div>
+              </div>
+          </div>
+
+          <div class="image-info-panel">
+            <div class="info-row">
+              <span class="info-label">Total Targets</span>
+              <span class="info-value">6</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status</span>
+              <span class="info-value">NORMAL</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Last Survey</span>
+              <span class="info-value">25/04/2026</span>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="page-footer">
+            <div class="left">
+              <div class="footer-brand"></div>
+              <div></div>
+            </div>
+            <div class="center">
+              <div class="footer-brand">BENCHMARK</div>
+              <div>Party Wall House Site Plan</div>
+            </div>
+            <div class="right">
+              <div>N/A</div>
+              <div>Drawing Reference</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="a4-page">
+        <div class="page-content">
           <div class="page-strip">SECTION CURRENT STATUS: Current status of the
             section with positioned targets and target data table.</div>
 
@@ -7913,6 +8270,7 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
               </div>
             </div>
           </div>
+          
 
           <div class="movement-grid">
             <div class="graph-card">
@@ -8976,6 +9334,58 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
         </div>
       <div class="a4-page">
         <div class="page-content">
+          <div class="page-strip">SECTION IMAGE: Target location drawing for
+            Back of House.</div>
+
+          <div class="hero-header">
+            <div class="hero-title">Back of House</div>
+            <div class="hero-subtitle">Target Location Drawing</div>
+          </div>
+
+          <div class="section-image-container">
+              <div class="location-placeholder">
+                <div class="icon">🗺️</div>
+                <div class="title">No Site Plan Available</div>
+                <div class="subtitle">Back of House</div>
+              </div>
+          </div>
+
+          <div class="image-info-panel">
+            <div class="info-row">
+              <span class="info-label">Total Targets</span>
+              <span class="info-value">11</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status</span>
+              <span class="info-value">NORMAL</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Last Survey</span>
+              <span class="info-value">25/04/2026</span>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="page-footer">
+            <div class="left">
+              <div class="footer-brand"></div>
+              <div></div>
+            </div>
+            <div class="center">
+              <div class="footer-brand">BENCHMARK</div>
+              <div>Back of House Site Plan</div>
+            </div>
+            <div class="right">
+              <div>N/A</div>
+              <div>Drawing Reference</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="a4-page">
+        <div class="page-content">
           <div class="page-strip">SECTION CURRENT STATUS: Current status of the
             section with positioned targets and target data table.</div>
 
@@ -9000,6 +9410,7 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
               </div>
             </div>
           </div>
+          
 
           <div class="movement-grid">
             <div class="graph-card">
@@ -10523,7 +10934,6 @@ CSV File Upload &amp; Parsing: Clients can upload CSV files containing data. The
             </div>
           </div>
         </div>
-
         <div class="a4-page">
           <div class="page-content">
             <div class="page-strip">SURVEY AND EVENT LOG: List of project events
