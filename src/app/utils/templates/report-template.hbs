@@ -405,7 +405,7 @@
       .trigger-card {
         margin-bottom: 8px;
       }
-       /* ============ SECTION IMAGE STYLES ============ */
+      /* ============ SECTION IMAGE STYLES ============ */
       .section-image-container {
         margin-bottom: 20px;
       }
@@ -425,7 +425,7 @@
         height: auto;
         object-fit: contain;
         border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
       }
 
       .image-caption {
@@ -673,7 +673,7 @@
       }
 
       .visit-table .target-group {
-        background: #0f2d3f;
+        background: #2d6588;
         color: #ffffff;
       }
 
@@ -1033,8 +1033,8 @@
                   alt="{{section.name}} - Target Location Drawing"
                   class="section-image"
                 />
-                <div class="image-caption">{{section.name}} - All target
-                  locations marked</div>
+                <div class="image-caption">{{section.name}}
+                  - All target locations marked</div>
               </div>
             {{else}}
               <div class="location-placeholder">
@@ -1056,7 +1056,9 @@
             </div>
             <div class="info-row">
               <span class="info-label">Last Survey</span>
-              <span class="info-value">{{formatDate section.lastSurveyDate}}</span>
+              <span class="info-value">{{formatDate
+                  section.lastSurveyDate
+                }}</span>
             </div>
           </div>
 
@@ -1105,7 +1107,6 @@
               </div>
             </div>
           </div>
-          
 
           <div class="movement-grid">
             <div class="graph-card">

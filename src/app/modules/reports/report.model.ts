@@ -1,8 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // modules/report/report.model.ts
-import { Schema, model, } from "mongoose";
-import { ReportStatus, ReportType, type IReport, type IReportFilter, type IReportMetadata } from "./report.interface";
-import type { NextFunction } from "express";
+import { Schema, model } from "mongoose";
+import {
+  ReportStatus,
+  ReportType,
+  type IReport,
+  type IReportFilter,
+  type IReportMetadata,
+} from "./report.interface";
 
 const reportFilterSchema = new Schema<IReportFilter>(
   {
@@ -13,7 +18,7 @@ const reportFilterSchema = new Schema<IReportFilter>(
     includeCharts: { type: Boolean, default: true },
     includeRawData: { type: Boolean, default: false },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const reportMetadataSchema = new Schema<IReportMetadata>(
@@ -26,7 +31,7 @@ const reportMetadataSchema = new Schema<IReportMetadata>(
     generatedAt: { type: Date, default: Date.now },
     reportDuration: { type: Number, default: 0 },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const reportSchema = new Schema<IReport>(
@@ -35,9 +40,7 @@ const reportSchema = new Schema<IReport>(
     reportNumber: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
-      index: true,
     },
     title: {
       type: String,
@@ -156,26 +159,24 @@ const reportSchema = new Schema<IReport>(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // ============= Indexes =============
 reportSchema.index({ project: 1, createdAt: -1 });
 reportSchema.index({ company: 1, status: 1, isPaid: 1 });
 reportSchema.index({ requestedBy: 1, createdAt: -1 });
-reportSchema.index({ shareToken: 1 }, { unique: true, sparse: true });
 reportSchema.index({ reportNumber: 1 }, { unique: true });
 reportSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 // ============= Pre Hooks =============
 // ✅ FIXED: Added missing 'next' parameter
-reportSchema.pre(/^find/, function (this: any, next: NextFunction) {
+reportSchema.pre(/^find/, function (this: any) {
   this.where({ isDeleted: false });
-  next();
 });
 
 // ✅ FIXED: Auto-generate report number
-reportSchema.pre("save", async function() {
+reportSchema.pre("save", async function () {
   if (this.isNew && !this.reportNumber) {
     const year = new Date().getFullYear();
     const Model = this.constructor as any;
@@ -210,7 +211,7 @@ reportSchema.methods.markAsCompleted = async function (
   this: IReport,
   pdfUrl: string,
   pdfFileName: string,
-  pdfSizeBytes: number
+  pdfSizeBytes: number,
 ) {
   this.status = ReportStatus.COMPLETED;
   this.pdfUrl = pdfUrl;
@@ -220,7 +221,10 @@ reportSchema.methods.markAsCompleted = async function (
   return this.save();
 };
 
-reportSchema.methods.markAsFailed = async function (this: IReport, reason: string) {
+reportSchema.methods.markAsFailed = async function (
+  this: IReport,
+  reason: string,
+) {
   this.status = ReportStatus.FAILED;
   this.failureReason = reason;
   return this.save();
