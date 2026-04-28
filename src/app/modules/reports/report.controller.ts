@@ -1,119 +1,153 @@
 import type { Request, Response } from "express";
+import { StatusCodes } from "http-status-codes";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
-import { StatusCodes } from "http-status-codes";
 import { ReportService } from "./report.service";
-import { pdfGenerator } from "./pdf-generator.service";
 
-// ── Request Report Data ─────────────────────────────────────────────
+const getUserId = (req: Request) => (req.user as { userId: string }).userId;
+
 const requestReport = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as { userId: string }).userId;
-  const projectId = req.params.projectId as string;
+  const result = await ReportService.requestReport(
+    getUserId(req),
+    req.params.projectId as string,
+  );
 
-  console.log("Controller - userId:", userId);
-  console.log("Controller - projectId:", projectId);
-
-  const result = await ReportService.requestReport(userId, projectId);
-
-  return sendResponse(res, {
+  sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
     message: "Report data fetched successfully",
     data: result,
   });
 });
-// ─☺──☺──☺── listReport ─────────────────────────────────────────────
-const listReport = catchAsync(async (_req: Request, res: Response) => {
+
+const listReport = catchAsync(async (req: Request, res: Response) => {
+  const result = await ReportService.listReport(getUserId(req), req.query);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "",
-    data: "",
+    message: "Reports fetched successfully",
+    data: result.data,
+    meta: result.meta,
   });
 });
-// ─☺──☺──☺── getReport ──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺─
-const getReport = catchAsync(async (_req: Request, res: Response) => {
+
+const getReport = catchAsync(async (req: Request, res: Response) => {
+  const result = await ReportService.getReport(
+    getUserId(req),
+    req.params.reportId as string,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "",
-    data: "",
+    message: "Report fetched successfully",
+    data: result,
   });
 });
-// ─☺──☺──☺── downloadReport ──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺─
-const downloadReport = catchAsync(async (_req: Request, res: Response) => {
+
+const downloadReport = catchAsync(async (req: Request, res: Response) => {
+  const result = await ReportService.downloadReport(
+    getUserId(req),
+    req.params.reportId as string,
+  );
+
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="${result.fileName}"`,
+  );
+
+  res.send(result.pdfBuffer);
+});
+
+const getReportStatus = catchAsync(async (req: Request, res: Response) => {
+  const result = await ReportService.getReportStatus(
+    getUserId(req),
+    req.params.reportId as string,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "",
-    data: "",
+    message: "Report status fetched successfully",
+    data: result,
   });
 });
-// ─☺──☺──☺── getReportStatus ──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺─
-const getReportStatus = catchAsync(async (_req: Request, res: Response) => {
+
+const generateShareLink = catchAsync(async (req: Request, res: Response) => {
+  const expiresInDays =
+    typeof req.body?.expiresInDays === "number"
+      ? req.body.expiresInDays
+      : Number(req.body?.expiresInDays) || undefined;
+
+  const result = await ReportService.generateShareLink(
+    getUserId(req),
+    req.params.reportId as string,
+    expiresInDays,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "",
-    data: "",
+    message: "Share link generated successfully",
+    data: result,
   });
 });
-// ─☺──☺──☺── generateShareLink ──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺─
-const generateShareLink = catchAsync(async (_req: Request, res: Response) => {
+
+const accessSharedReport = catchAsync(async (req: Request, res: Response) => {
+  const result = await ReportService.accessSharedReport(
+    req.params.token as string,
+  );
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "",
-    data: "",
+    message: "Shared report fetched successfully",
+    data: result,
   });
 });
-// ─☺──☺──☺── accessSharedReport  ──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺─
-const accessSharedReport = catchAsync(async (_req: Request, res: Response) => {
+
+const deleteReport = catchAsync(async (req: Request, res: Response) => {
+  await ReportService.deleteReport(getUserId(req), req.params.reportId as string);
+
   sendResponse(res, {
     success: true,
     statusCode: StatusCodes.OK,
-    message: "",
-    data: "",
-  });
-});
-// ─☺──☺──☺── deleteReport ──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺──☺─
-const deleteReport = catchAsync(async (_req: Request, res: Response) => {
-  sendResponse(res, {
-    success: true,
-    statusCode: StatusCodes.OK,
-    message: "",
-    data: "",
+    message: "Report deleted successfully",
   });
 });
 
 const generatePDF = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as { userId: string }).userId;
-  const projectId = req.params.projectId as string;
-
-  const reportData = await ReportService.requestReport(userId, projectId);
-  const pdfBuffer = await pdfGenerator.generateFromData(reportData);
+  const result = await ReportService.generateProjectPDF(
+    getUserId(req),
+    req.params.projectId as string,
+  );
 
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
-    `inline; filename="report_${projectId}.pdf"`,
+    `inline; filename="${result.fileName}"`,
   );
-  res.send(pdfBuffer);
+
+  res.send(result.pdfBuffer);
 });
 
 const downloadPDF = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req.user as { userId: string }).userId;
-  const projectId = req.params.projectId as string;
-
-  const reportData = await ReportService.requestReport(userId, projectId);
-  const pdfBuffer = await pdfGenerator.generateFromData(reportData);
+  const result = await ReportService.downloadProjectPDF(
+    getUserId(req),
+    req.params.projectId as string,
+  );
 
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename="report_${projectId}.pdf"`,
+    `attachment; filename="${result.fileName}"`,
   );
-  res.send(pdfBuffer);
+  res.setHeader("X-Report-Id", result.report._id.toString());
+  res.setHeader("X-Report-Number", result.report.reportNumber);
+
+  res.send(result.pdfBuffer);
 });
 
 export const reportController = {

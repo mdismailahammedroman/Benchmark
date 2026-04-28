@@ -40,12 +40,6 @@ export class PDFGeneratorService {
     const templateContent = fs.readFileSync(templatePath, "utf-8");
     const template = handlebars.compile(templateContent);
 
-    console.log("Generating PDF with:", {
-      sections: data.sections?.length,
-      totalTargets: data.projectSummary?.totalTargets,
-      projectStatus: data.projectSummary?.projectStatus,
-    });
-
     const html = template(data);
 
     if (process.env.NODE_ENV === "development") {

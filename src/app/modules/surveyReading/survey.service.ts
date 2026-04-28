@@ -218,7 +218,7 @@ const createSurveyReading = async (
 
 const uploadSurveysCSV = async (
   userId: string,
-  fallbackSurveyDate: string | undefined,
+  _fallbackSurveyDate: string | undefined,
   csvContent: string,
 ) => {
   const user = await User.findById(userId);
