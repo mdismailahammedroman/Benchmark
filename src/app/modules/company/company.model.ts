@@ -1,5 +1,5 @@
 import { Schema, model } from "mongoose";
-import type { ICompany } from "./company.interface";
+import { ICompany } from "./company.interface";
 
 const companySchema = new Schema<ICompany>(
   {

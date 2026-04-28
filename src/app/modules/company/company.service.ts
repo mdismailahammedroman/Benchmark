@@ -3,7 +3,8 @@ import { StatusCodes } from "http-status-codes";
 import { Company } from "./company.model";
 import { User } from "../user/user.model";
 import { AppError } from "../../helpers/AppError";
-import type { ICompany } from "./company.interface";
+import { ICompany } from "./company.interface";
+
 
 // ── create company ─────────────────────────────────────────────
 

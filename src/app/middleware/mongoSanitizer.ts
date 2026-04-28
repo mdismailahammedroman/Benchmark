@@ -1,5 +1,6 @@
+import { NextFunction, Request, Response } from "express";
 import mongoSanitize from "express-mongo-sanitize";
-import type { NextFunction, Request, Response } from "express";
+
 
 export const mongoSanitizer = (
   req: Request,

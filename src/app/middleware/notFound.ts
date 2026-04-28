@@ -1,4 +1,4 @@
-import type{ Request, Response } from "express";
+import { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 
 export const notFound = (req: Request, res: Response) => {

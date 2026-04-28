@@ -1,5 +1,5 @@
 import  bcrypt  from 'bcrypt';
-import { envVar } from '../config/envVar.ts';
+import { envVar } from '../config/envVar';
 
 
 export const generateOTP = () => {

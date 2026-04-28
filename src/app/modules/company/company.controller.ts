@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import  { Request, Response } from "express";
 import { companyServices } from "./company.service";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";

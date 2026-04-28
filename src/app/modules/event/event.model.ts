@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import type { IEvent } from "./event.interface";
+import { IEvent } from "./event.interface";
 import { Schema } from "mongoose";
 
 const eventSchema = new Schema<IEvent>({

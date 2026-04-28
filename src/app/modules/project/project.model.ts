@@ -1,9 +1,6 @@
 import { model, Schema } from "mongoose";
-import {
-  ProjectStatus,
-  type IProject,
-  type IThresholds,
-} from "./project.interface";
+import { IProject, IThresholds, ProjectStatus } from "./project.interface";
+
 
 const thresholdSchema = new Schema<IThresholds>(
   {

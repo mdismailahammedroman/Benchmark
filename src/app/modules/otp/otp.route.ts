@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { otpController } from "./otp.controller.ts";
+import { otpController } from "./otp.controller";
+
 
 const router = Router();
 

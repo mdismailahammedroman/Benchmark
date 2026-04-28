@@ -4,7 +4,7 @@ import { QueryBuilder } from "../../utils/queryBuilder";
 import { Project } from "../project/project.model";
 import { User } from "../user/user.model";
 import { Target } from "../target/target.model";
-import type { ISection } from "./section.interface";
+import { ISection } from "./section.interface";
 import { Section } from "./section.model";
 import { Types } from "mongoose";
 

@@ -1,13 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
 import bcrypt from "bcrypt";
-import { redisClient } from "../../config/redis.config.ts";
-import { sendEmail } from "../../utils/email.utils.ts";
-import type { OtpPurpose, OtpRecord } from "./otp.interface.ts";
-import { User } from "../user/user.model.ts";
-import { UserStatus } from "../user/user.interface.ts";
-import { AppError } from "../../helpers/AppError.ts";
+import { OtpPurpose, OtpRecord } from "./otp.interface";
+import { User } from "../user/user.model";
+import { AppError } from "../../helpers/AppError";
 import { StatusCodes } from "http-status-codes";
-import { generateOTP } from "../../utils/OtpHelpers.ts";
+import { UserStatus } from "../user/user.interface";
+import { redisClient } from "../../config/redis.config";
+import { generateOTP } from "../../utils/OtpHelpers";
+import { sendEmail } from "../../utils/email.utils";
 
 export const MAX_ATTEMPTS = 5;
 export const OTP_TTL = 300;

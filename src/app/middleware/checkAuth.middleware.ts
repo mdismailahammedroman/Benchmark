@@ -1,16 +1,16 @@
-import type { NextFunction, Request, Response } from "express";
-import { AppError } from "../helpers/AppError.js";
+import { NextFunction, Request, Response } from "express";
+import { AppError } from "../helpers/AppError";
 import { StatusCodes } from "http-status-codes";
-import type { AuthJwtPayload } from "../types/auth.types.js";
-import { verifyAccessToken } from "../utils/jwt.ts";
-import { User } from "../modules/user/user.model.ts";
-import { UserStatus } from "../modules/user/user.interface.ts";
+import { verifyAccessToken } from "../utils/jwt";
+import { AuthJwtPayload } from "../types/auth.types";
+import { User } from "../modules/user/user.model";
+import { UserStatus } from "../modules/user/user.interface";
 
 export const checkAuth =
   (...allowedRoles: string[]) =>
-  async (req: Request, _res: Response, next: NextFunction) => {
+  async (req: Request, res: Response, next: NextFunction) => {
     try {
-            const cookieToken = req.cookies?.accessToken;
+      const cookieToken = req.cookies?.accessToken;
 
       const headerToken = req.headers.authorization?.startsWith("Bearer ")
         ? req.headers.authorization.split(" ")[1]

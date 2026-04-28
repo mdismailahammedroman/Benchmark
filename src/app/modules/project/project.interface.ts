@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import mongoose from "mongoose";
 
 export enum ProjectStatus {
   LIVE = "live",
@@ -33,12 +33,12 @@ export interface IProject {
   thresholds: IThresholds;
   additionalInfo?: string;
   address?: string;
-  owner: Types.ObjectId;
-  company: Types.ObjectId;
+  owner: mongoose.Types.ObjectId;
+  company: mongoose.Types.ObjectId;
 
   status: ProjectStatus;
   archivedAt?: Date | null;
-  archivedBy?: Types.ObjectId | null;
+  archivedBy?: mongoose.Types.ObjectId | null;
 
   hasBaseReadings: boolean;
   lastSurveyDate?: Date | null;

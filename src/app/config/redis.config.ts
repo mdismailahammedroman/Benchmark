@@ -1,6 +1,7 @@
 import { createClient } from "redis";
-import { envVar } from "./envVar.ts";
-import { logger } from "./logger.config.ts";
+import { envVar } from "./envVar";
+import { logger } from "./logger.config";
+
 
 // Create Redis client
 export const redisClient = createClient({
