@@ -1,5 +1,5 @@
 // modules/sections/section.controller.ts
-import type { Request, Response } from "express";
+import  { Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { sectionService } from "./section.service";
 import { sendResponse } from "../../utils/sendResponse";

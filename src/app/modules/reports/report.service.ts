@@ -9,11 +9,7 @@ import { AppError } from "../../helpers/AppError";
 import { Company } from "../company/company.model";
 import { Project } from "../project/project.model";
 import { Report } from "./report.model";
-import {
-  ReportStatus,
-  ReportType,
-  type IReportFilter,
-} from "./report.interface";
+
 import { Section } from "../sections/section.model";
 import { SurveyReading } from "../surveyReading/survey.model";
 import { Target } from "../target/target.model";
@@ -21,6 +17,7 @@ import { User } from "../user/user.model";
 import { userRole } from "../user/user.interface";
 import { pdfGenerator } from "./pdf-generator.service";
 import { envVar } from "../../config/envVar";
+import { IReportFilter, ReportStatus, ReportType } from "./report.interface";
 
 type AxisKey = "easting" | "northing" | "level";
 type Vector3 = Record<AxisKey, number>;

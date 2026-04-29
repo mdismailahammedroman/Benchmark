@@ -1,5 +1,5 @@
 // modules/report/report.interface.ts
-import { Types, Document } from "mongoose";
+import { Types } from "mongoose";
 
 // ============= Enums =============
 export enum ReportStatus {
@@ -44,7 +44,7 @@ export interface IReportMetadata {
   reportDuration?: number;
 }
 
-export interface IReport extends Document {
+export interface IReport {
   _id: Types.ObjectId;
   
   // Basic Info

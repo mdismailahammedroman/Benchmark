@@ -1,8 +1,9 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import mongoose from "mongoose";
-import { envVar } from "./envVar.ts";
-import { logger } from "./logger.config.ts";
+import { envVar } from "./envVar";
+import { logger } from "./logger.config";
+
 
 
 

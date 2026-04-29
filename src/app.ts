@@ -1,6 +1,7 @@
+import swaggerUi  from 'swagger-ui-express';
+import  compression  from 'compression';
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
-import compression from "compression";
 import cors from "cors";
 import helmet from "helmet";
 import express, {
@@ -8,14 +9,16 @@ import express, {
   type Request,
   type Response,
 } from "express";
-import { envVar } from "./app/config/envVar.ts";
-import { mongoSanitizer } from "./app/middleware/mongoSanitizer.ts";
-import { apiLimiter } from "./app/config/apiRateLimiter.ts";
-import { notFound } from "./app/middleware/notFound.ts";
-import { globalErrorHandler } from "./app/middleware/globalErrorHandler.ts";
-import { routers } from "./app/routes/index.ts";
-import passport from "./app/config/passport.config.ts"; // Passport config
-import { redisClient } from "./app/config/redis.config.ts";
+import { envVar } from "./app/config/envVar";
+import passport from './app/config/passport.config';
+import { mongoSanitizer } from './app/middleware/mongoSanitizer';
+import { apiLimiter } from './app/config/apiRateLimiter';
+import { redisClient } from './app/config/redis.config';
+import { routers } from './app/routes';
+import { notFound } from './app/middleware/notFound';
+import { globalErrorHandler } from './app/middleware/globalErrorHandler';
+import { swaggerSpec } from './app/config/swagger.config';
+
 
 const app: Application = express();
 
@@ -87,6 +90,11 @@ app.get("/health/redis", async (_req, res) => {
   }
 });
 
+// =============================
+//  swaggerUi Routes
+// =============================
+
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // =============================
 // ✅ 8. API Routes
 // =============================

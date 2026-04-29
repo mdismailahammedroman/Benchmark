@@ -1,7 +1,9 @@
-import { AppError } from "../helpers/AppError.ts";
-import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "./jwt.ts";
-import { redisClient } from "../config/redis.config.ts";
-import type { IUser } from "../modules/user/user.interface.ts";
+import { redisClient } from "../config/redis.config";
+import { AppError } from "../helpers/AppError";
+import { IUser } from "../modules/user/user.interface";
+import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "./jwt";
+
+
 
 export const createUserTokens = async (user: IUser) => {
   const payload = {

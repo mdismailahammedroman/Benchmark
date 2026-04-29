@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import { envVar } from "../config/envVar.ts";
+import { envVar } from "../config/envVar";
 
 interface AuthTokenInfo {
   accessToken?: string;

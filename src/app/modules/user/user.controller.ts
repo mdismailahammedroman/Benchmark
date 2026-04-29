@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type {  Request, Response } from "express";
-import { catchAsync } from "../../utils/catchAsync.ts";
-import { UserService } from "./user.service.ts";
-import { sendResponse } from "../../utils/sendResponse.ts";
+
 import { StatusCodes } from "http-status-codes";
-import { AppError } from "../../helpers/AppError.ts";
-import type { IUpdateUser } from "./user.interface.ts";
+import { catchAsync } from "../../utils/catchAsync";
+import { sendResponse } from "../../utils/sendResponse";
+import { UserService } from "./user.service";
+import { Request, Response } from "express";
+import { AppError } from "../../helpers/AppError";
+import { IUpdateUser } from "./user.interface";
+
 
 // Register User
 const registerUser = catchAsync(

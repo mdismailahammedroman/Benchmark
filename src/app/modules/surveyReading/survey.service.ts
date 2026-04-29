@@ -3,16 +3,13 @@
 import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../helpers/AppError";
 import { User } from "../user/user.model";
-import type {
-  ICreateSurveyReadingPayload,
-  IUpdateSurveyReadingPayload,
-} from "./survey.interface";
 import { Section } from "../sections/section.model";
 import { Project } from "../project/project.model";
 import { SurveyReading } from "./survey.model";
 import { Target } from "../target/target.model";
 import { escapeRegex, parseCSVRows } from "../../helpers/csvUploadHelpers";
 import mongoose from "mongoose";
+import { ICreateSurveyReadingPayload, IUpdateSurveyReadingPayload } from "./survey.interface";
 
 type RAGColor = "green" | "amber" | "red";
 

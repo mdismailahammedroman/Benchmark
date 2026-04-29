@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { TGenericsErrorResponse } from "../interface/error.types.js";
+
+import { TGenericsErrorResponse } from "../interface/error.types";
+
 
 
 export const duplicateError = (err: any): TGenericsErrorResponse => {

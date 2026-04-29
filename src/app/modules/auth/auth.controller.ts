@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 
-import type { NextFunction, Response,Request } from "express";
+import  { NextFunction, Response,Request } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import passport from "passport";
 import { AppError } from "../../helpers/AppError";

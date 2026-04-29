@@ -1,7 +1,7 @@
-import { Types } from "mongoose";
+import mongoose from "mongoose";
 
 export interface ICompany {
-  _id: Types.ObjectId;
+  _id: mongoose.Types.ObjectId;
 
   name: string;
   email: string;
@@ -14,8 +14,8 @@ export interface ICompany {
 
   isActive: boolean;
 
-  createdBy: Types.ObjectId;
-  updatedBy?: Types.ObjectId | null;
+  createdBy: mongoose.Types.ObjectId;
+  updatedBy?: mongoose.Types.ObjectId | null;
 
   reportBranding?: {
     companyNameOnReport?: string;

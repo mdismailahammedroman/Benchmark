@@ -3,7 +3,6 @@
 import { AppError } from "../../helpers/AppError";
 import { StatusCodes } from "http-status-codes";
 import { User } from "../user/user.model";
-import type { ICreateTargetInput, IUpdateTargetInput, ISetBaseReadingInput } from "./target.interface";
 import { Section } from "../sections/section.model";
 import { Target } from "./target.model";
 import { QueryBuilder } from "../../utils/queryBuilder";
@@ -11,6 +10,7 @@ import { buildPaginationMeta, getPagination } from "../../utils/pagination";
 import { SurveyReading } from "../surveyReading/survey.model";
 import { escapeRegex, parseCSVRows } from "../../helpers/csvUploadHelpers";
 import { Project } from "../project/project.model";
+import { ICreateTargetInput, ISetBaseReadingInput, IUpdateTargetInput } from "./target.interface";
 
 // ── create target ─────────────────────
 const createTarget = async (userId: string, payload: ICreateTargetInput) => {

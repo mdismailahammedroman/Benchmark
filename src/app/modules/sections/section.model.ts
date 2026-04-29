@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // modules/sections/section.model.ts
 import mongoose, { Schema, model } from "mongoose";
-import type { ISection } from "./section.interface";
+import { ISection } from "./section.interface";
+
 
 const sectionSchema = new Schema<ISection>(
   {

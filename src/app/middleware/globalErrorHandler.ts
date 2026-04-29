@@ -1,16 +1,16 @@
-import type { NextFunction, Request, Response } from "express";
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { Request, Response, NextFunction } from "express"; // Correct import
+import { duplicateError } from "../helpers/duplicate.error";
 import { ZodError } from "zod";
-import { envVar } from "../config/envVar.ts";
-import { AppError } from "../helpers/AppError.ts";
-import { castError } from "../helpers/cast.error.ts";
-import { validationError } from "../helpers/validation.error.ts";
-import { duplicateError } from "../helpers/duplicate.error.ts";
+import { castError } from "../helpers/cast.error";
+import { validationError } from "../helpers/validation.error";
+import { AppError } from "../helpers/AppError";
+import { envVar } from "../config/envVar";
 
 export const globalErrorHandler = (
   err: any,
   _req: Request,
-  res: Response,
+  res: Response, // Ensure Response type here
   _next: NextFunction,
 ) => {
   void _next;
@@ -29,10 +29,8 @@ export const globalErrorHandler = (
   // 🔥 Zod error (SAFE CHECK)
   else if (err?.name === "ZodError") {
     const zodErr = err as ZodError;
-
     statusCode = 400;
     message = "Validation Error";
-
     errorSources = zodErr.issues.map((issue) => ({
       path: issue.path.join("."),
       message: issue.message,
@@ -68,6 +66,7 @@ export const globalErrorHandler = (
         : err?.message || "Unknown Error";
   }
 
+  // Double-check status method
   return res.status(statusCode).json({
     success: false,
     message,

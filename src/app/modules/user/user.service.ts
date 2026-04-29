@@ -3,16 +3,11 @@ import { envVar } from "../../config/envVar";
 import { AppError } from "../../helpers/AppError";
 import { User } from "./user.model";
 import bcrypt from "bcrypt";
-import {
-  userRole,
-  UserStatus,
-  type IUpdateUser,
-  type IUser,
-} from "./user.interface";
 import { pick } from "../../utils/pick";
 import { buildPaginationMeta } from "../../utils/pagination";
 import { QueryBuilder } from "../../utils/queryBuilder";
 import { otpServices } from "../otp/otp.service";
+import { IUpdateUser, IUser, userRole, UserStatus } from "./user.interface";
 
 // ── Register ──────────────────────────────────────────────────────────────
 const registerUser = async (payload: Partial<IUser>) => {

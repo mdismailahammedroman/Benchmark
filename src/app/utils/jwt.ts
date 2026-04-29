@@ -1,6 +1,8 @@
-import { envVar } from "../config/envVar.js";
-import type { AuthJwtPayload } from "../types/auth.types.js";
-import jwt, { type SignOptions } from 'jsonwebtoken'; 
+import jwt, {  SignOptions } from 'jsonwebtoken';
+import { AuthJwtPayload } from "../types/auth.types";
+import { envVar } from '../config/envVar';
+
+
 
 
 export const generateAccessToken = (payload: AuthJwtPayload) => {

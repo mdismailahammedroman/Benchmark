@@ -1,5 +1,7 @@
 // modules/surveyReading/survey.interface.ts
-import type mongoose from "mongoose";
+
+import mongoose from "mongoose";
+
 
 export interface ISurveyReading {
   _id: mongoose.Types.ObjectId;

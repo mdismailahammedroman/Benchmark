@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
-import type { TGenericsErrorResponse } from "../interface/error.types.js";
+import { TGenericsErrorResponse } from "../interface/error.types";
+
 
 export const castError = (
   err: mongoose.Error.CastError,

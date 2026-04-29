@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { TErrorSources, TGenericsErrorResponse } from "../interface/error.types.js";
+
+import { TErrorSources, TGenericsErrorResponse } from "../interface/error.types";
+
 
 
 export const validationError = (err: any): TGenericsErrorResponse => {

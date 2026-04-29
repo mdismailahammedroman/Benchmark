@@ -2,7 +2,7 @@ import sgMail from "@sendgrid/mail";
 import handlebars from "handlebars";
 import fs from "fs";
 import path from "path";
-import { envVar } from "../config/envVar.ts";
+import { envVar } from "../config/envVar";
 
 // Set Send Grid API Key
 sgMail.setApiKey(envVar.SENDGRID.SENDGRID_API_KEY);

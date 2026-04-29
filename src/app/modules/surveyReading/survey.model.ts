@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // modules/surveyReading/survey.model.ts
 import { Schema, model } from "mongoose";
-import type { ISurveyReading } from "./survey.interface";
+import { ISurveyReading } from "./survey.interface";
+
 
 const surveySchema = new Schema<ISurveyReading>(
   {

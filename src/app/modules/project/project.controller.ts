@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import  { Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { StatusCodes } from "http-status-codes";
 import { projectServices } from "./project.service";

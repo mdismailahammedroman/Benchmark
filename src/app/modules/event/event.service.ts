@@ -1,9 +1,9 @@
 import { Event } from './event.model';
 import { AppError } from '../../helpers/AppError';
 import { StatusCodes } from 'http-status-codes';
-import type { IEvent } from './event.interface';
 import { Project } from '../project/project.model';
 import { User } from '../user/user.model';
+import { IEvent } from './event.interface';
 
 
 // Create Event─────────────────────

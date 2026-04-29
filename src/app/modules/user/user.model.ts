@@ -1,11 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import mongoose, { Schema } from "mongoose";
-import {
-  userRole,
-  UserStatus,
-  type IAuthProvider,
-  type IUser,
-} from "./user.interface";
+import { IAuthProvider, IUser, userRole, UserStatus } from "./user.interface";
+
 
 const authProviderSchema = new Schema<IAuthProvider>(
   {

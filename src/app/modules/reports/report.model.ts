@@ -1,13 +1,25 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 // modules/report/report.model.ts
-import { Schema, model } from "mongoose";
+import { HydratedDocument, Model, Query, Schema, model } from "mongoose";
 import {
+  IReport,
+  IReportFilter,
+  IReportMetadata,
   ReportStatus,
   ReportType,
-  type IReport,
-  type IReportFilter,
-  type IReportMetadata,
 } from "./report.interface";
+
+interface IReportMethods {
+  incrementDownload(): Promise<ReportDocument>;
+  markAsCompleted(
+    pdfUrl: string,
+    pdfFileName: string,
+    pdfSizeBytes: number,
+  ): Promise<ReportDocument>;
+  markAsFailed(reason: string): Promise<ReportDocument>;
+}
+
+type ReportDocument = HydratedDocument<IReport, IReportMethods>;
+type ReportModel = Model<IReport, Record<string, never>, IReportMethods>;
 
 const reportFilterSchema = new Schema<IReportFilter>(
   {
@@ -34,7 +46,7 @@ const reportMetadataSchema = new Schema<IReportMetadata>(
   { _id: false },
 );
 
-const reportSchema = new Schema<IReport>(
+const reportSchema = new Schema<IReport, ReportModel, IReportMethods>(
   {
     // Basic Info
     reportNumber: {
@@ -170,45 +182,45 @@ reportSchema.index({ reportNumber: 1 }, { unique: true });
 reportSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 // ============= Pre Hooks =============
-// ✅ FIXED: Added missing 'next' parameter
-reportSchema.pre(/^find/, function (this: any) {
+reportSchema.pre(/^find/, function (this: Query<unknown, ReportDocument>) {
   this.where({ isDeleted: false });
 });
 
-// ✅ FIXED: Auto-generate report number
-reportSchema.pre("save", async function () {
+reportSchema.pre("save", async function (this: ReportDocument) {
   if (this.isNew && !this.reportNumber) {
     const year = new Date().getFullYear();
-    const Model = this.constructor as any;
-    const count = await Model.countDocuments({
+    const reportModel = this.constructor as ReportModel;
+    const count = await reportModel.countDocuments({
       createdAt: {
         $gte: new Date(year, 0, 1),
         $lt: new Date(year + 1, 0, 1),
       },
     });
+
     this.reportNumber = `RPT-${year}-${(count + 1).toString().padStart(4, "0")}`;
   }
 });
 
 // ============= Virtuals =============
-// ✅ FIXED: Type assertion for 'this'
-reportSchema.virtual("isExpired").get(function (this: IReport) {
+reportSchema.virtual("isExpired").get(function (this: ReportDocument) {
   return this.expiresAt && new Date() > this.expiresAt;
 });
 
-reportSchema.virtual("formattedPrice").get(function (this: IReport) {
-  return `£${this.priceGBP.toFixed(2)}`;
+reportSchema.virtual("formattedPrice").get(function (this: ReportDocument) {
+  return `\u00A3${this.priceGBP.toFixed(2)}`;
 });
 
 // ============= Methods =============
-reportSchema.methods.incrementDownload = async function (this: IReport) {
+reportSchema.methods.incrementDownload = async function (
+  this: ReportDocument,
+) {
   this.downloadCount += 1;
   this.lastDownloadedAt = new Date();
   return this.save();
 };
 
 reportSchema.methods.markAsCompleted = async function (
-  this: IReport,
+  this: ReportDocument,
   pdfUrl: string,
   pdfFileName: string,
   pdfSizeBytes: number,
@@ -222,7 +234,7 @@ reportSchema.methods.markAsCompleted = async function (
 };
 
 reportSchema.methods.markAsFailed = async function (
-  this: IReport,
+  this: ReportDocument,
   reason: string,
 ) {
   this.status = ReportStatus.FAILED;
@@ -230,4 +242,4 @@ reportSchema.methods.markAsFailed = async function (
   return this.save();
 };
 
-export const Report = model<IReport>("Report", reportSchema);
+export const Report = model<IReport, ReportModel>("Report", reportSchema);

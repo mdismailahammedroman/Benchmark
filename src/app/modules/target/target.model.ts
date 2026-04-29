@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // modules/target/target.model.ts
 import { model, Schema } from "mongoose";
-import type { ITarget } from "./target.interface";
+import { ITarget } from "./target.interface";
 
 const targetSchema = new Schema<ITarget>(
   {
