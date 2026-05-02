@@ -5,8 +5,8 @@ dotenv.config();
 interface REDIS_TYPE {
   REDIS_HOST: string;
   REDIS_PORT: string;
-  REDIS_USERNAME: string;
-  REDIS_PASSWORD: string;
+  // REDIS_USERNAME: string;
+  // REDIS_PASSWORD: string;
 }
 
 interface SENDGRID_TYPE {
@@ -54,8 +54,8 @@ const loadEnvVariables = (): EnvVar => {
 
     "REDIS_HOST",
     "REDIS_PORT",
-    "REDIS_USERNAME",
-    "REDIS_PASSWORD",
+    // "REDIS_USERNAME",
+    // "REDIS_PASSWORD",
 
     "SENDGRID_API_KEY",
     "SENDGRID_FROM_EMAIL",
@@ -86,8 +86,8 @@ const loadEnvVariables = (): EnvVar => {
     REDIS: {
       REDIS_HOST: process.env.REDIS_HOST as string,
       REDIS_PORT: process.env.REDIS_PORT as string,
-      REDIS_USERNAME: process.env.REDIS_USERNAME as string,
-      REDIS_PASSWORD: process.env.REDIS_PASSWORD as string,
+      // REDIS_USERNAME: process.env.REDIS_USERNAME as string,
+      // REDIS_PASSWORD: process.env.REDIS_PASSWORD as string,
     },
     SENDGRID: {
       SENDGRID_API_KEY: process.env.SENDGRID_API_KEY as string,

@@ -5,8 +5,8 @@ import { logger } from "./logger.config";
 
 // Create Redis client
 export const redisClient = createClient({
-  username: envVar.REDIS.REDIS_USERNAME,
-  password: envVar.REDIS.REDIS_PASSWORD,
+  // username: envVar.REDIS.REDIS_USERNAME,
+  // password: envVar.REDIS.REDIS_PASSWORD,
   socket: {
     host: envVar.REDIS.REDIS_HOST,
     port: Number(envVar.REDIS.REDIS_PORT),

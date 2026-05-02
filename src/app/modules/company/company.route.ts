@@ -52,7 +52,7 @@ router.patch(
   companyController.updateCompany,
 );
 
-// ──  toggle comapny status ─────────────────────────────────────────────
+// ──  toggle Company status ─────────────────────────────────────────────
 
 router.patch(
   "/:id/toggle-status",
@@ -60,7 +60,7 @@ router.patch(
   companyController.toggleCompanyStatus,
 );
 
-// ── remove company frome user─────────────────────────────────────────────
+// ── remove company forme user─────────────────────────────────────────────
 
 router.patch(
   "/:id/remove-from-user",
@@ -68,7 +68,7 @@ router.patch(
   companyController.removeCompanyFromUser,
 );
 
-// ──delete company parmanently─────────────────────────────────────────────
+// ──delete company permanently─────────────────────────────────────────────
 
 router.delete(
   "/:id",
