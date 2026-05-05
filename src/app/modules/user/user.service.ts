@@ -34,7 +34,11 @@ const registerUser = async (payload: Partial<IUser>) => {
   });
 
   // Send OTP for email verification
-  await otpServices.sendOtpForNewUser(newUser.email);
+  try {
+    await otpServices.sendOtpForNewUser(newUser.email);
+  } catch (error) {
+    console.error("OTP failed:", error);
+  }
 
   const user = await User.findById(newUser._id).select("-password");
   return { user };

@@ -14,6 +14,13 @@ interface SENDGRID_TYPE {
   SENDGRID_FROM_EMAIL: string;
   SENDGRID_FROM_NAME: string;
 }
+
+interface ISTRIPE {
+  STRIPE_SECRET_KEY: string;
+  STRIPE_PUBLISHABLE_KEY: string;
+  STRIPE_WEBHOOK_SECRET: string;
+  REPORT_PRICE_GBP: string;
+}
 interface EnvVar {
   APP_NAME: string;
   APP_LOGO: string;
@@ -33,6 +40,8 @@ interface EnvVar {
   REDIS: REDIS_TYPE;
 
   SENDGRID: SENDGRID_TYPE;
+
+  STRIPE: ISTRIPE;
 }
 
 const loadEnvVariables = (): EnvVar => {
@@ -60,6 +69,11 @@ const loadEnvVariables = (): EnvVar => {
     "SENDGRID_API_KEY",
     "SENDGRID_FROM_EMAIL",
     "SENDGRID_FROM_NAME",
+
+    "STRIPE_SECRET_KEY",
+    "STRIPE_PUBLISHABLE_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "REPORT_PRICE_GBP",
   ];
 
   requiredEnvVars.forEach((envVar) => {
@@ -71,7 +85,7 @@ const loadEnvVariables = (): EnvVar => {
   });
   return {
     APP_NAME: process.env.APP_NAME as string,
-    APP_LOGO: process.env.APP_LOGO  as string,
+    APP_LOGO: process.env.APP_LOGO as string,
     PORT: process.env.PORT as string,
     NODE_ENV: process.env.NODE_ENV as string,
     MONGO_URI: process.env.MONGO_URI as string,
@@ -93,6 +107,12 @@ const loadEnvVariables = (): EnvVar => {
       SENDGRID_API_KEY: process.env.SENDGRID_API_KEY as string,
       SENDGRID_FROM_EMAIL: process.env.SENDGRID_FROM_EMAIL as string,
       SENDGRID_FROM_NAME: process.env.SENDGRID_FROM_NAME as string,
+    },
+    STRIPE: {
+      STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY as string,
+      STRIPE_PUBLISHABLE_KEY: process.env.STRIPE_PUBLISHABLE_KEY as string,
+      STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET as string,
+      REPORT_PRICE_GBP: process.env.REPORT_PRICE_GBP as string,
     },
   };
 };

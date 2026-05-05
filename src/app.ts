@@ -18,6 +18,7 @@ import { routers } from './app/routes';
 import { notFound } from './app/middleware/notFound';
 import { globalErrorHandler } from './app/middleware/globalErrorHandler';
 import { swaggerSpec } from './app/config/swagger.config';
+import { handleStripeWebhook } from './app/modules/webhooks/stripe.webhook';
 
 
 const app: Application = express();
@@ -93,6 +94,7 @@ app.get("/health/redis", async (_req, res) => {
 // =============================
 //  swaggerUi Routes
 // =============================
+app.post("/webhook/stripe", express.raw({ type: "application/json" }), handleStripeWebhook);
 
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // =============================

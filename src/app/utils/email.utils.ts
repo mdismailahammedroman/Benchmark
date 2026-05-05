@@ -7,7 +7,7 @@ import { envVar } from "../config/envVar";
 // Set Send Grid API Key
 sgMail.setApiKey(envVar.SENDGRID.SENDGRID_API_KEY);
 type TemplateData = Record<string, unknown>;
-
+console.log(envVar.SENDGRID.SENDGRID_API_KEY);
 // Compile the Handlebars template with provided data
 export const compileTemplate = (templateName: string, data: TemplateData) => {
   const filePath = path.join(

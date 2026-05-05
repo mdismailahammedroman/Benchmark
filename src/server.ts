@@ -1,10 +1,10 @@
-import { connectDB } from "./app/config/db.config.ts";
 import http from "http";
 import mongoose from "mongoose";
-import { logger } from "./app/config/logger.config.ts";
-import { envVar } from "./app/config/envVar.ts";
-import app from "./app.ts";
-import { connectRedis, redisClient } from "./app/config/redis.config.ts";
+import { envVar } from "./app/config/envVar";
+import app from "./app";
+import { connectDB } from "./app/config/db.config";
+import { connectRedis, redisClient } from "./app/config/redis.config";
+import { logger } from "./app/config/logger.config";
 
 const PORT = envVar.PORT || 5002;
 const server = http.createServer(app);
